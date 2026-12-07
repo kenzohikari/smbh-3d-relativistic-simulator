@@ -7,6 +7,8 @@
 ![UI](https://img.shields.io/badge/UI-Tailwind%20Glass%20HUD-0EA5E9?style=flat-square&logo=tailwindcss&logoColor=white)
 ![Language](https://img.shields.io/badge/Language-EN%20%2F%20ID-10B981?style=flat-square)
 
+![Sagittarius A* 3D Relativistic Simulation Preview](./sgr-a.png)
+
 An interactive, zero-build single-file HTML/WebGL2 simulator for exploring rotating Kerr supermassive black holes in real time. The engine pairs a custom GLSL ES 3.00 null-geodesic raymarcher with live relativistic metric telemetry, 3D spacetime geometry overlays, and five observationally grounded astrophysical presets.
 
 > 🌐 **Live Demo (GitHub Pages):**  
@@ -83,8 +85,7 @@ Because the app loads **Three.js `0.169.0`** via ES Module `importmap` (`esm.sh`
    # or
    python -m http.server 8000
    ```
-3. Open `http://localhost:8000/index_smbh.html` in any WebGL2-capable browser (Chrome, Edge, Firefox, or Safari).
-   *(If deploying to GitHub Pages as a standalone repository root, copy or rename `index_smbh.html` to `index.html`.)*
+3. Open `http://localhost:8000/index.html` in any WebGL2-capable browser (Chrome, Edge, Firefox, or Safari).
 
 ---
 
