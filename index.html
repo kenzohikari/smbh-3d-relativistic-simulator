@@ -4,6 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>SMBH Relativistic 3D Laboratory — WebGL2 STEM Simulation</title>
+  <meta name="description" content="Interactive zero-build WebGL2 / GLSL ES 3.00 3D Supermassive Black Hole (Kerr metric) relativistic raymarching simulator with 5 astrophysical presets (Sgr A*, Centaurus A, M87*, TON 618, Phoenix A*) and bilingual EN/ID HUD." />
+  <meta name="theme-color" content="#05070d" />
+  <link rel="canonical" href="https://kenzohikari.github.io/smbh-3d-relativistic-simulator/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2305070d'/><ellipse cx='32' cy='32' rx='26' ry='9' fill='none' stroke='%23d97706' stroke-width='3.5' opacity='0.7'/><circle cx='32' cy='32' r='17' fill='none' stroke='%23fbbf24' stroke-width='4' opacity='0.85'/><circle cx='32' cy='32' r='13' fill='%23000000' stroke='%23fef3c7' stroke-width='1.5'/><path d='M 6 33 Q 32 42 58 33' fill='none' stroke='%23fcd34d' stroke-width='3.2' stroke-linecap='round'/></svg>" />
+
+  <!-- Open Graph & Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://kenzohikari.github.io/smbh-3d-relativistic-simulator/" />
+  <meta property="og:title" content="SMBH Relativistic 3D Laboratory — WebGL2 STEM Simulation" />
+  <meta property="og:description" content="Interactive zero-build WebGL2 / GLSL ES 3.00 3D Supermassive Black Hole (Kerr metric) relativistic raymarching simulator with 5 astrophysical presets (Sgr A*, Centaurus A, M87*, TON 618, Phoenix A*) and bilingual EN/ID HUD." />
+  <meta property="og:image" content="https://kenzohikari.github.io/smbh-3d-relativistic-simulator/sgr-a.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1920" />
+  <meta property="og:image:height" content="1080" />
+  <meta property="og:image:alt" content="Sagittarius A* relativistic accretion disk and Kerr black hole shadow simulated in WebGL2" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://kenzohikari.github.io/smbh-3d-relativistic-simulator/" />
+  <meta name="twitter:title" content="SMBH Relativistic 3D Laboratory — WebGL2 STEM Simulation" />
+  <meta name="twitter:description" content="Interactive zero-build WebGL2 / GLSL ES 3.00 3D Supermassive Black Hole (Kerr metric) relativistic raymarching simulator with 5 astrophysical presets (Sgr A*, Centaurus A, M87*, TON 618, Phoenix A*) and bilingual EN/ID HUD." />
+  <meta name="twitter:image" content="https://kenzohikari.github.io/smbh-3d-relativistic-simulator/sgr-a.png" />
+  <meta name="twitter:image:alt" content="Sagittarius A* relativistic accretion disk and Kerr black hole shadow simulated in WebGL2" />
 
   <!-- Synchronous Language Pre-Init (Zero Flicker via localStorage) -->
   <script>
@@ -99,7 +122,7 @@
       border: 1px solid rgba(255, 255, 255, 0.09);
       box-shadow:
         0 16px 40px rgba(0, 0, 0, 0.56),
-        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
 
     .ios-glass-subtle {
@@ -109,15 +132,24 @@
       border: 1px solid rgba(255, 255, 255, 0.09);
       box-shadow:
         0 6px 20px rgba(0, 0, 0, 0.36),
-        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
 
     /* Tactile Spring Bounce Controls */
     .spring-btn {
+      outline: none;
       transition: transform 0.32s var(--spring-ease), background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.2s ease;
+    }
+    .spring-btn:focus-visible {
+      box-shadow: 0 0 0 2px rgba(41, 151, 255, 0.65);
     }
     .spring-btn:active {
       transform: scale(0.92);
+    }
+    .ios-pill-active {
+      box-shadow:
+        0 2px 12px rgba(41, 151, 255, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
 
     /* Precision Lab Fader Slider with Dynamic Fill Track */
@@ -187,6 +219,13 @@
     .thin-scroll::-webkit-scrollbar-thumb {
       background: rgba(255, 255, 255, 0.14);
       border-radius: 999px;
+    }
+    .no-scrollbar {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
     }
 
     /* Adaptive Layout + Spring Panel Transitions */
@@ -288,13 +327,13 @@
     style="padding-top: max(12px, var(--safe-top));"
   >
     <!-- Left Cluster: Controls Toggle + Active Object Readout -->
-    <div class="flex items-center gap-2 pointer-events-auto">
+    <div class="w-full sm:w-auto min-w-0 flex items-center gap-2 pointer-events-auto">
       <button
         id="btn-toggle-controls"
         type="button"
         aria-expanded="true"
         aria-controls="inspector-panel"
-        class="ios-glass spring-btn hover:bg-white/10 rounded-2xl px-3.5 py-2 min-h-[42px] min-w-[42px] text-xs font-medium flex items-center gap-2 text-slate-100 border border-white/15"
+        class="ios-glass spring-btn hover:bg-white/10 rounded-full w-[42px] h-[42px] sm:w-auto sm:h-auto sm:px-4 sm:py-2 text-xs font-medium flex items-center justify-center gap-2 text-slate-100 border border-white/15 shrink-0"
         title="Show / Hide Controls (C)"
       >
         <svg class="w-4 h-4 text-[#2997ff] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -304,16 +343,16 @@
       </button>
 
       <!-- Active Object Title Pill -->
-      <div class="ios-glass flex items-center gap-2.5 rounded-2xl px-3.5 py-1.5 min-h-[42px]">
+      <div class="ios-glass flex items-center gap-2.5 rounded-full px-3 sm:px-4 py-1.5 min-h-[42px] flex-1 sm:flex-initial min-w-0">
         <span id="status-dot" class="inline-flex rounded-full h-2 w-2 bg-[#2997ff] shrink-0 transition-colors"></span>
-        <div class="leading-tight">
-          <div class="flex items-center gap-2">
-            <h1 id="hud-object-name" class="text-sm font-semibold tracking-tight text-white">Sagittarius A*</h1>
-            <span id="hud-regime-badge" class="text-[10px] font-mono font-medium uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-white/[0.07] text-slate-300 border border-white/10">
+        <div class="leading-tight min-w-0 flex-1">
+          <div class="flex items-center gap-2 min-w-0">
+            <h1 id="hud-object-name" class="text-sm font-semibold tracking-tight text-white truncate">Sagittarius A*</h1>
+            <span id="hud-regime-badge" class="text-[10px] font-mono font-medium uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.07] text-slate-300 border border-white/10 shrink-0">
               RIAF · 230 GHz
             </span>
           </div>
-          <p id="hud-object-sub" class="text-[11px] text-slate-400 font-mono tabular-nums">
+          <p id="hud-object-sub" class="text-[11px] text-slate-300/80 font-mono tabular-nums truncate">
             4.30 × 10⁶ M☉ · a* = +0.90 (Pro) · 27.000 ly
           </p>
         </div>
@@ -321,25 +360,25 @@
     </div>
 
     <!-- Right Controls: Unified AA Pill/Toggle, EN/ID Toggle, Refs, Fullscreen, Zen -->
-    <div class="flex items-center gap-1.5 flex-wrap justify-end pointer-events-auto">
+    <div class="w-full sm:w-auto flex items-center gap-1.5 flex-nowrap sm:flex-wrap justify-end pointer-events-auto">
       <!-- Unified Anti-Aliasing Status & SSAA 2x Toggle -->
       <button
         id="btn-ssaa"
         type="button"
         aria-pressed="false"
-        class="ios-glass-subtle spring-btn hover:bg-white/10 rounded-2xl px-3 py-2 min-h-[42px] text-xs font-mono font-medium flex items-center gap-2 text-slate-200 border border-white/10"
+        class="ios-glass-subtle spring-btn hover:bg-white/10 rounded-full px-2.5 sm:px-3.5 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[42px] text-xs font-mono font-medium flex items-center gap-1.5 sm:gap-2 text-slate-200 border border-white/10"
         title="Toggle SSAA 2x Supersampling (Disables MSAA when active)"
       >
         <span id="ssaa-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 transition-colors"></span>
-        <span id="aa-mode-text">MSAA 4x</span>
-        <span id="ssaa-pill-tag" class="text-[10px] font-sans font-semibold px-1.5 py-0.5 rounded-md bg-white/[0.08] text-slate-300">SSAA 2x</span>
+        <span id="aa-mode-text" class="hidden sm:inline">MSAA 4x</span>
+        <span id="ssaa-pill-tag" class="text-[10px] font-sans font-semibold px-2 py-0.5 rounded-full bg-white/[0.08] text-slate-300">SSAA 2x</span>
       </button>
 
       <!-- Bilingual Toggle (EN / ID via localStorage) -->
       <button
         id="btn-lang"
         type="button"
-        class="ios-glass-subtle spring-btn hover:bg-white/10 rounded-2xl px-3 py-2 min-h-[42px] min-w-[42px] text-[11px] font-mono font-semibold tracking-wide text-slate-200 border border-white/10"
+        class="ios-glass-subtle spring-btn hover:bg-white/10 rounded-full px-2.5 sm:px-3.5 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[42px] min-w-[38px] sm:min-w-[42px] text-xs font-mono font-semibold tracking-wide text-slate-200 border border-white/10"
         title="Switch Language / Ganti Bahasa"
       >
         ID · EN
@@ -349,13 +388,13 @@
       <button
         id="btn-refs"
         type="button"
-        class="ios-glass-subtle spring-btn hover:bg-white/10 rounded-2xl px-3 py-2 min-h-[42px] min-w-[42px] text-xs font-medium text-slate-200 flex items-center gap-1.5 border border-white/10"
+        class="ios-glass-subtle spring-btn hover:bg-white/10 rounded-full w-[38px] h-[38px] sm:w-auto sm:h-auto sm:px-3.5 sm:py-2 sm:min-h-[42px] text-xs font-medium text-slate-200 flex items-center justify-center gap-1.5 border border-white/10"
         title="Science & Shortcuts"
       >
         <svg class="w-4 h-4 text-[#2997ff]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
         </svg>
-        <span data-i18n="btnRefs">Sains</span>
+        <span class="hidden sm:inline" data-i18n="btnRefs">Sains</span>
       </button>
 
       <!-- Fullscreen Toggle (Shortcut: F) -->
@@ -363,7 +402,7 @@
         id="btn-fullscreen"
         type="button"
         aria-pressed="false"
-        class="ios-glass-subtle spring-btn hover:bg-white/10 rounded-2xl p-2.5 min-h-[42px] min-w-[42px] text-slate-300 hover:text-white flex items-center justify-center border border-white/10"
+        class="ios-glass-subtle spring-btn hover:bg-white/10 rounded-full w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] text-slate-300 hover:text-white flex items-center justify-center border border-white/10"
         title="Fullscreen (F)"
       >
         <svg id="icon-fs-enter" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -378,7 +417,7 @@
       <button
         id="btn-zen"
         type="button"
-        class="ios-glass-subtle spring-btn hover:bg-white/10 rounded-2xl p-2.5 min-h-[42px] min-w-[42px] text-slate-300 hover:text-white flex items-center justify-center border border-white/10"
+        class="ios-glass-subtle spring-btn hover:bg-white/10 rounded-full w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] text-slate-300 hover:text-white flex items-center justify-center border border-white/10"
         title="Toggle HUD (H)"
       >
         <svg id="icon-eye-open" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -395,14 +434,14 @@
   <!-- RIGHT TELEMETRY CARD (Desktop, Tabular Astrophysical Symbols) -->
   <aside
     id="telemetry-strip"
-    class="hidden xl:flex flex-col gap-2.5 fixed right-4 z-20 w-64 ios-glass p-3.5"
+    class="hidden xl:flex flex-col gap-2.5 fixed right-4 z-20 w-72 ios-glass p-4"
     style="top: var(--hud-panel-top, calc(max(14px, var(--safe-top)) + 62px)); border-radius: 22px;"
   >
     <div class="flex items-center justify-between border-b border-white/[0.08] pb-2">
       <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300" data-i18n="telemetryTitle">
         Telemetri Metrik
       </span>
-      <span id="fps-counter" class="text-[11px] font-mono tabular-nums text-emerald-400">60 FPS</span>
+      <span id="fps-counter" class="text-[11px] font-mono tabular-nums text-slate-400">60 FPS</span>
     </div>
 
     <!-- Spin Regime Badge -->
@@ -417,47 +456,47 @@
           <span>R<sub>s</sub></span>
           <span data-i18n="lblRsShort">Horizon</span>
         </div>
-        <div id="val-rs" class="font-mono font-semibold text-white mt-0.5 truncate">0.085 AU</div>
+        <div id="val-rs" class="text-sm font-mono font-semibold text-slate-100 mt-0.5 truncate">0.085 AU</div>
       </div>
       <div class="bg-white/[0.04] rounded-xl px-2.5 py-2 border border-white/[0.06]">
         <div class="flex items-center justify-between text-[10px] text-slate-400">
-          <span>r<sub>+</sub></span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-sky-400/90"></span><span>r<sub>+</sub></span></span>
           <span>Kerr</span>
         </div>
-        <div id="val-rplus" class="font-mono font-semibold text-sky-300 mt-0.5">1.44 r<sub>g</sub></div>
+        <div id="val-rplus" class="text-sm font-mono font-semibold text-slate-100 mt-0.5">1.44 r<sub>g</sub></div>
       </div>
       <div class="bg-white/[0.04] rounded-xl px-2.5 py-2 border border-white/[0.06]">
         <div class="flex items-center justify-between text-[10px] text-slate-400">
-          <span>r<sub>ph</sub></span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-400/90"></span><span>r<sub>ph</sub></span></span>
           <span>Photon</span>
         </div>
-        <div id="val-rph" class="font-mono font-semibold text-amber-300 mt-0.5">1.56 r<sub>g</sub></div>
+        <div id="val-rph" class="text-sm font-mono font-semibold text-slate-100 mt-0.5">1.56 r<sub>g</sub></div>
       </div>
       <div class="bg-white/[0.04] rounded-xl px-2.5 py-2 border border-white/[0.06]">
         <div class="flex items-center justify-between text-[10px] text-slate-400">
-          <span>r<sub>ISCO</sub></span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400/90"></span><span>r<sub>ISCO</sub></span></span>
           <span>Orbit</span>
         </div>
-        <div id="val-isco" class="font-mono font-semibold text-emerald-300 mt-0.5">2.32 r<sub>g</sub></div>
+        <div id="val-isco" class="text-sm font-mono font-semibold text-slate-100 mt-0.5">2.32 r<sub>g</sub></div>
       </div>
       <div class="bg-white/[0.04] rounded-xl px-2.5 py-2 border border-white/[0.06]">
         <div class="flex items-center justify-between text-[10px] text-slate-400">
           <span>η<sub>NT</sub></span>
           <span data-i18n="lblEffShort">Efisiensi</span>
         </div>
-        <div id="val-eff" class="font-mono font-semibold text-white mt-0.5">15.58%</div>
+        <div id="val-eff" class="text-sm font-mono font-semibold text-slate-100 mt-0.5">15.58%</div>
       </div>
       <div class="bg-white/[0.04] rounded-xl px-2.5 py-2 border border-white/[0.06]">
         <div class="flex items-center justify-between text-[10px] text-slate-400">
           <span>T<sub>eff</sub></span>
           <span data-i18n="lblTempShort">Emisi</span>
         </div>
-        <div id="val-temp" class="font-mono font-semibold text-orange-300 mt-0.5 truncate">~6.0×10⁹ K</div>
+        <div id="val-temp" class="text-sm font-mono font-semibold text-slate-100 mt-0.5 truncate">~6.0×10⁹ K</div>
       </div>
     </div>
 
     <!-- Legend for 3D Metric Contours -->
-    <div id="telemetry-legend" class="pt-1.5 border-t border-white/[0.08] space-y-1 text-[11px] text-slate-400">
+    <div id="telemetry-legend" class="pt-1.5 border-t border-white/[0.08] space-y-1 text-xs text-slate-400">
       <div class="flex items-center gap-2"><span class="w-3 h-0.5 bg-sky-400 rounded"></span><span>r<sub>+</sub> Event Horizon</span></div>
       <div class="flex items-center gap-2"><span class="w-3 h-0.5 bg-indigo-400 rounded"></span><span>r<sub>E</sub> Ergosphere (2 r<sub>g</sub>)</span></div>
       <div class="flex items-center gap-2"><span class="w-3 h-0.5 bg-amber-400 rounded"></span><span>r<sub>ph</sub> Critical Photon Orbit</span></div>
@@ -466,7 +505,7 @@
   </aside>
 
   <!-- INSPECTOR CONTROL PANEL (Precision Observatory Dock / Mobile Bottom Sheet) -->
-  <aside id="inspector-panel" class="ios-glass z-20 flex flex-col overflow-hidden">
+  <aside id="inspector-panel" class="ios-glass z-20 flex flex-col overflow-hidden sheet-collapsed">
     <!-- Sheet Header / Drag Handle -->
     <div
       id="sheet-toggle-bar"
@@ -481,17 +520,17 @@
         <button
           id="btn-reset-preset"
           type="button"
-          class="spring-btn text-[11px] font-medium text-slate-300 hover:text-white px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10"
+          class="spring-btn text-[11px] font-medium text-slate-300 hover:text-white px-3 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10"
           data-i18n="btnReset"
         >
           Reset
         </button>
-        <span id="sheet-chevron" class="items-center justify-center w-6 h-6 rounded-lg bg-white/[0.06] text-slate-300 transition-transform duration-300">
+        <span id="sheet-chevron" class="items-center justify-center w-6 h-6 rounded-full bg-white/[0.06] text-slate-300 transition-transform duration-300">
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
           </svg>
         </span>
-        <span id="panel-close-x" class="items-center justify-center w-6 h-6 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] text-slate-300 transition-colors" title="Hide Controls (C)">
+        <span id="panel-close-x" class="items-center justify-center w-6 h-6 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-slate-300 transition-colors" title="Hide Controls (C)">
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -501,11 +540,11 @@
 
     <!-- Segmented Tab Switcher: Physics vs Display -->
     <div class="px-3.5 pt-2.5 shrink-0">
-      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-full bg-white/[0.04] border border-white/[0.08]">
         <button
           id="tab-btn-physics"
           type="button"
-          class="spring-btn py-1.5 rounded-lg text-xs font-semibold bg-[#2997ff] text-white transition-all"
+          class="spring-btn py-1.5 rounded-full text-xs font-semibold bg-[#2997ff] text-white ios-pill-active transition-all"
           data-i18n="tabPhysics"
         >
           Fisika & Metrik
@@ -513,7 +552,7 @@
         <button
           id="tab-btn-display"
           type="button"
-          class="spring-btn py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all"
+          class="spring-btn py-1.5 rounded-full text-xs font-semibold text-slate-400 hover:text-white transition-all"
           data-i18n="tabDisplay"
         >
           Tampilan & GPU
@@ -526,16 +565,16 @@
       <!-- Compact Mobile Telemetry Summary -->
       <div class="xl:hidden grid grid-cols-3 gap-1.5 text-[11px] bg-white/[0.04] rounded-xl p-2 border border-white/[0.08] tabular-nums">
         <div>
-          <span class="text-slate-400 block text-[9px]">R<sub>s</sub></span>
-          <span id="m-val-rs" class="font-mono font-semibold text-white">0.085 AU</span>
+          <span class="text-slate-400 block text-[10px]">R<sub>s</sub></span>
+          <span id="m-val-rs" class="font-mono font-semibold text-slate-100">0.085 AU</span>
         </div>
         <div>
-          <span class="text-slate-400 block text-[9px]">r<sub>+</sub> / r<sub>ISCO</sub></span>
-          <span id="m-val-isco" class="font-mono font-semibold text-emerald-300">1.44 / 2.32</span>
+          <span class="text-slate-400 block text-[10px]">r<sub>+</sub> / r<sub>ISCO</sub></span>
+          <span id="m-val-isco" class="font-mono font-semibold text-slate-100">1.44 / 2.32</span>
         </div>
         <div>
-          <span class="text-slate-400 block text-[9px]">η<sub>NT</sub></span>
-          <span id="m-val-eff" class="font-mono font-semibold text-[#2997ff]">15.6%</span>
+          <span class="text-slate-400 block text-[10px]">η<sub>NT</sub></span>
+          <span id="m-val-eff" class="font-mono font-semibold text-slate-100">15.6%</span>
         </div>
       </div>
 
@@ -557,7 +596,7 @@
             <span id="lbl-spin-val" class="font-mono text-slate-100 font-semibold">+0.900 (Pro)</span>
           </div>
           <input id="slider-spin" type="range" min="-0.998" max="0.998" step="0.002" value="0.90" class="ios-slider" />
-          <div class="flex justify-between text-[9px] font-mono text-slate-500 mt-1 px-0.5">
+          <div class="flex justify-between text-[10px] font-mono text-slate-400/90 mt-1 px-0.5">
             <span>-0.998 Retro</span>
             <span>0 Schw</span>
             <span>+0.998 Pro</span>
@@ -602,15 +641,15 @@
       <div id="tab-panel-display" class="hidden space-y-3">
         <!-- 4-Angle Camera View Switcher -->
         <div>
-          <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1.5" data-i18n="secCamAngle">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-1.5" data-i18n="secCamAngle">
             Sudut View Kamera
           </span>
-          <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
             <button
               id="btn-cam-equator"
               type="button"
               data-elev="3.8"
-              class="cam-view-btn spring-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-[#2997ff] text-white transition-all min-h-[32px]"
+              class="cam-view-btn spring-btn py-1.5 px-2.5 rounded-full text-[11px] font-semibold bg-[#2997ff] text-white ios-pill-active transition-all min-h-[32px]"
               data-i18n="camEquator"
             >
               Ekuator 3.8°
@@ -619,7 +658,7 @@
               id="btn-cam-eht"
               type="button"
               data-elev="17.0"
-              class="cam-view-btn spring-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-all min-h-[32px]"
+              class="cam-view-btn spring-btn py-1.5 px-2.5 rounded-full text-[11px] font-semibold text-slate-400 hover:text-white transition-all min-h-[32px]"
               data-i18n="camEht"
             >
               EHT 17°
@@ -628,7 +667,7 @@
               id="btn-cam-oblique"
               type="button"
               data-elev="45.0"
-              class="cam-view-btn spring-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-all min-h-[32px]"
+              class="cam-view-btn spring-btn py-1.5 px-2.5 rounded-full text-[11px] font-semibold text-slate-400 hover:text-white transition-all min-h-[32px]"
               data-i18n="camOblique"
             >
               Serong 45°
@@ -637,7 +676,7 @@
               id="btn-cam-polar"
               type="button"
               data-elev="85.0"
-              class="cam-view-btn spring-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-all min-h-[32px]"
+              class="cam-view-btn spring-btn py-1.5 px-2.5 rounded-full text-[11px] font-semibold text-slate-400 hover:text-white transition-all min-h-[32px]"
               data-i18n="camPolar"
             >
               Kutub 85°
@@ -647,14 +686,14 @@
 
         <!-- Segmented Doppler Mode -->
         <div>
-          <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1.5" data-i18n="secDoppler">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-1.5" data-i18n="secDoppler">
             Distribusi Kecerahan Doppler
           </span>
-          <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-full bg-white/[0.04] border border-white/[0.08]">
             <button
               id="btn-doppler-cinematic"
               type="button"
-              class="spring-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-[#2997ff] text-white transition-all min-h-[32px]"
+              class="spring-btn py-1.5 px-2.5 rounded-full text-[11px] font-semibold bg-[#2997ff] text-white ios-pill-active transition-all min-h-[32px]"
               data-i18n="dopplerCinematic"
             >
               Simetris (DNGR)
@@ -662,7 +701,7 @@
             <button
               id="btn-doppler-full"
               type="button"
-              class="spring-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-all min-h-[32px]"
+              class="spring-btn py-1.5 px-2.5 rounded-full text-[11px] font-semibold text-slate-400 hover:text-white transition-all min-h-[32px]"
               data-i18n="dopplerFull"
             >
               Relativistik g³·⁵
@@ -718,13 +757,13 @@
     aria-label="Playback, Zoom and SMBH Presets"
     class="fixed left-1/2 -translate-x-1/2 z-20 max-w-[96vw]"
   >
-    <div class="ios-glass rounded-2xl p-1.5 flex items-center gap-1 overflow-x-auto thin-scroll">
+    <div class="ios-glass rounded-full px-2 py-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar">
       <!-- Play / Pause Button -->
       <button
         id="btn-play-pause"
         type="button"
         aria-pressed="false"
-        class="spring-btn px-2.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap min-h-[38px] min-w-[38px] flex items-center justify-center gap-1.5 bg-white/[0.07] hover:bg-white/[0.14] text-white shrink-0"
+        class="spring-btn px-3 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px] min-w-[38px] flex items-center justify-center gap-1.5 bg-white/[0.07] hover:bg-white/[0.14] text-white shrink-0"
         title="Play / Pause (Space)"
       >
         <svg id="icon-pause" class="w-3.5 h-3.5 text-[#2997ff]" fill="currentColor" viewBox="0 0 24 24">
@@ -734,7 +773,7 @@
         <svg id="icon-play" class="w-3.5 h-3.5 text-emerald-400 hidden" fill="currentColor" viewBox="0 0 24 24">
           <path d="M8 5.14v13.72a1 1 0 001.52.85l11-6.86a1 1 0 000-1.7l-11-6.86A1 1 0 008 5.14z" />
         </svg>
-        <span id="idle-badge" class="hidden text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">
+        <span id="idle-badge" class="hidden text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
           IDLE
         </span>
       </button>
@@ -743,7 +782,7 @@
       <button
         id="btn-zoom-out"
         type="button"
-        class="spring-btn p-2 rounded-xl min-h-[38px] min-w-[38px] flex items-center justify-center bg-white/[0.04] hover:bg-white/[0.12] text-slate-300 hover:text-white shrink-0"
+        class="spring-btn rounded-full w-[38px] h-[38px] flex items-center justify-center bg-white/[0.04] hover:bg-white/[0.12] text-slate-300 hover:text-white shrink-0"
         title="Zoom Out (-)"
       >
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -755,7 +794,7 @@
       <button
         id="btn-zoom-in"
         type="button"
-        class="spring-btn p-2 rounded-xl min-h-[38px] min-w-[38px] flex items-center justify-center bg-white/[0.04] hover:bg-white/[0.12] text-slate-300 hover:text-white shrink-0"
+        class="spring-btn rounded-full w-[38px] h-[38px] flex items-center justify-center bg-white/[0.04] hover:bg-white/[0.12] text-slate-300 hover:text-white shrink-0"
         title="Zoom In (+)"
       >
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -767,7 +806,7 @@
       <button
         id="btn-recenter"
         type="button"
-        class="spring-btn p-2 rounded-xl min-h-[38px] min-w-[38px] flex items-center justify-center bg-white/[0.04] hover:bg-white/[0.12] text-slate-300 hover:text-white shrink-0"
+        class="spring-btn rounded-full w-[38px] h-[38px] flex items-center justify-center bg-white/[0.04] hover:bg-white/[0.12] text-slate-300 hover:text-white shrink-0"
         title="Recenter Camera (R)"
       >
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -777,19 +816,19 @@
 
       <div class="w-px h-5 bg-white/10 mx-0.5 shrink-0"></div>
 
-      <button data-preset="sgra" class="preset-btn spring-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap min-h-[38px]">
+      <button data-preset="sgra" class="preset-btn spring-btn px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px]">
         Sagittarius A*
       </button>
-      <button data-preset="cena" class="preset-btn spring-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap min-h-[38px]">
+      <button data-preset="cena" class="preset-btn spring-btn px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px]">
         Centaurus A
       </button>
-      <button data-preset="m87" class="preset-btn spring-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap min-h-[38px]">
+      <button data-preset="m87" class="preset-btn spring-btn px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px]">
         M87*
       </button>
-      <button data-preset="ton618" class="preset-btn spring-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap min-h-[38px]">
+      <button data-preset="ton618" class="preset-btn spring-btn px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px]">
         TON 618
       </button>
-      <button data-preset="phxa" class="preset-btn spring-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap min-h-[38px]">
+      <button data-preset="phxa" class="preset-btn spring-btn px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px]">
         Phoenix A*
       </button>
     </div>
@@ -810,7 +849,7 @@
         <button
           id="btn-close-refs"
           type="button"
-          class="spring-btn w-8 h-8 rounded-xl bg-white/[0.08] hover:bg-white/[0.16] flex items-center justify-center text-slate-200"
+          class="spring-btn w-8 h-8 rounded-full bg-white/[0.08] hover:bg-white/[0.16] flex items-center justify-center text-slate-200"
         >
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -877,7 +916,7 @@
         modalHTML: `
           <div class="space-y-3">
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
-              <h3 class="text-azure-400 font-semibold text-sm mb-1.5">1. Metrik Kerr Prograde/Retrograde & Skala (r₉ = GM/c²)</h3>
+              <h3 class="text-slate-100 font-semibold text-sm mb-1.5">1. Metrik Kerr Prograde/Retrograde & Skala (r₉ = GM/c²)</h3>
               <p class="mb-2">Menggunakan konstanta CODATA & IAU 2015 (<em>GM☉</em> = 1,3271244 × 10²⁰ m³ s⁻², <em>c</em> = 299.792.458 m s⁻¹) dengan rentang spin bertanda −0,998 ≤ a* ≤ +0,998:</p>
               <ul class="list-disc pl-5 space-y-1 font-mono text-[11px] text-slate-200">
                 <li>Radius Schwarzschild: Rₛ = 2 r₉ = 2GM / c²</li>
@@ -889,7 +928,7 @@
             </div>
 
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
-              <h3 class="text-azure-400 font-semibold text-sm mb-1.5">2. Rezim Akresi & Catatan Audit Ilmiah</h3>
+              <h3 class="text-slate-100 font-semibold text-sm mb-1.5">2. Rezim Akresi & Catatan Audit Ilmiah</h3>
               <ul class="list-disc pl-5 space-y-1.5">
                 <li><strong>Sagittarius A* (4,30 × 10⁶ M☉):</strong> Rezim RIAF/ADAF (plasma tipis optis, puncak sub-mm 230 GHz; GRAVITY 2023 & EHT 2022). Orbit S2 berada di ~1.400 Rₛ sehingga digantikan gugus uji lokal 6–22 r₉.</li>
                 <li><strong>Centaurus A (5,5 × 10⁷ M☉):</strong> Pangkal jet parabolik bertepi terang (<em>edge-brightened</em>, EHT 2021). Pita debu NGC 5128 berskala kiloparsec jauh di luar tampilan horizon.</li>
@@ -900,21 +939,21 @@
             </div>
 
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
-              <h3 class="text-azure-400 font-semibold text-sm mb-1.5">3. Metodologi Render WebGL2 & Anti-Aliasing Siluet</h3>
+              <h3 class="text-slate-100 font-semibold text-sm mb-1.5">3. Metodologi Render WebGL2 & Anti-Aliasing Siluet</h3>
               <p>Geodesik foton diintegrasikan dengan metode Verlet adaptif, interpolasi sub-langkah pada horizon, serta <strong>Adaptive Silhouette 5-Sample RGSS + Karis Perceptual Tone-Space Averaging</strong> yang hanya aktif di ~3% piksel tepi bayangan & cincin foton—menghilangkan gerigi HDR bahkan saat SSAA 2x mati. <em>Paraboloid Flamm</em> menampilkan irisan spasial ekuator pada waktu konstan (<em>r ≥ Rₛ</em>).</p>
             </div>
 
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
-              <h3 class="text-azure-400 font-semibold text-sm mb-2">4. Pintasan Keyboard</h3>
+              <h3 class="text-slate-100 font-semibold text-sm mb-2">4. Pintasan Keyboard</h3>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-[11px]">
-                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">Space</span><span class="font-sans text-slate-300">Play / Pause</span></div>
-                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">F</span><span class="font-sans text-slate-300">Fullscreen</span></div>
-                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">C</span><span class="font-sans text-slate-300">Panel Kontrol</span></div>
-                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">H</span><span class="font-sans text-slate-300">Zen Mode HUD</span></div>
-                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">R</span><span class="font-sans text-slate-300">Reset Kamera</span></div>
-                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">+ / -</span><span class="font-sans text-slate-300">Zoom In / Out</span></div>
-                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">J</span><span class="font-sans text-slate-300">On/Off Jet</span></div>
-                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl col-span-2 sm:col-span-3"><span class="text-azure-400">1 – 5</span><span class="font-sans text-slate-300">Ganti Preset SMBH (Sgr A* · Cen A · M87* · TON 618 · Phx A*)</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">Space</span><span class="font-sans text-slate-300">Play / Pause</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">F</span><span class="font-sans text-slate-300">Fullscreen</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">C</span><span class="font-sans text-slate-300">Panel Kontrol</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">H</span><span class="font-sans text-slate-300">Zen Mode HUD</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">R</span><span class="font-sans text-slate-300">Reset Kamera</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">+ / -</span><span class="font-sans text-slate-300">Zoom In / Out</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">J</span><span class="font-sans text-slate-300">On/Off Jet</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl col-span-2 sm:col-span-3"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">1 – 5</span><span class="font-sans text-slate-300">Ganti Preset SMBH (Sgr A* · Cen A · M87* · TON 618 · Phx A*)</span></div>
               </div>
             </div>
           </div>
@@ -957,7 +996,7 @@
         modalHTML: `
           <div class="space-y-3">
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
-              <h3 class="text-azure-400 font-semibold text-sm mb-1.5">1. Signed Prograde/Retrograde Kerr Metric (r₉ = GM/c²)</h3>
+              <h3 class="text-slate-100 font-semibold text-sm mb-1.5">1. Signed Prograde/Retrograde Kerr Metric (r₉ = GM/c²)</h3>
               <p class="mb-2">Follows CODATA & IAU 2015 constants (<em>GM☉</em> = 1.3271244 × 10²⁰ m³ s⁻², <em>c</em> = 299,792,458 m s⁻¹) across −0.998 ≤ a* ≤ +0.998:</p>
               <ul class="list-disc pl-5 space-y-1 font-mono text-[11px] text-slate-200">
                 <li>Schwarzschild Radius: Rₛ = 2 r₉ = 2GM / c²</li>
@@ -969,7 +1008,7 @@
             </div>
 
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
-              <h3 class="text-azure-400 font-semibold text-sm mb-1.5">2. Accretion Regimes & Scientific Audit Notes</h3>
+              <h3 class="text-slate-100 font-semibold text-sm mb-1.5">2. Accretion Regimes & Scientific Audit Notes</h3>
               <ul class="list-disc pl-5 space-y-1.5">
                 <li><strong>Sagittarius A* (4.30 × 10⁶ M☉):</strong> RIAF/ADAF regime (optically thin sub-mm 230 GHz; GRAVITY 2023 & EHT 2022). Star S2's pericenter lies at ~1,400 Rₛ, so local test clumps at 6–22 r₉ are plotted.</li>
                 <li><strong>Centaurus A (5.5 × 10⁷ M☉):</strong> Edge-brightened parabolic jet launch zone resolved by EHT 2021. NGC 5128's kiloparsec dust lane lies far outside this horizon view.</li>
@@ -980,21 +1019,21 @@
             </div>
 
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
-              <h3 class="text-azure-400 font-semibold text-sm mb-1.5">3. WebGL2 Rendering & Silhouette Anti-Aliasing</h3>
+              <h3 class="text-slate-100 font-semibold text-sm mb-1.5">3. WebGL2 Rendering & Silhouette Anti-Aliasing</h3>
               <p>Null geodesics use adaptive Verlet integration, exact sub-step horizon interpolation, and <strong>Adaptive Silhouette 5-Sample RGSS + Karis Perceptual Tone-Space Averaging</strong> triggered only on ~3% of shadow-rim and photon-ring pixels—delivering smooth edges even with SSAA 2x OFF. <em>Flamm's Paraboloid</em> depicts the constant-time equatorial spatial slice (<em>r ≥ Rₛ</em>).</p>
             </div>
 
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
-              <h3 class="text-azure-400 font-semibold text-sm mb-2">4. Keyboard Shortcuts</h3>
+              <h3 class="text-slate-100 font-semibold text-sm mb-2">4. Keyboard Shortcuts</h3>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-[11px]">
-                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">Space</span><span class="font-sans text-slate-300">Play / Pause</span></div>
-                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">F</span><span class="font-sans text-slate-300">Fullscreen</span></div>
-                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">C</span><span class="font-sans text-slate-300">Controls Panel</span></div>
-                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">H</span><span class="font-sans text-slate-300">Zen Mode HUD</span></div>
-                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">R</span><span class="font-sans text-slate-300">Recenter Cam</span></div>
-                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">+ / -</span><span class="font-sans text-slate-300">Zoom In / Out</span></div>
-                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">J</span><span class="font-sans text-slate-300">Toggle Jet</span></div>
-                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl col-span-2 sm:col-span-3"><span class="text-azure-400">1 – 5</span><span class="font-sans text-slate-300">Switch SMBH Preset (Sgr A* · Cen A · M87* · TON 618 · Phx A*)</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">Space</span><span class="font-sans text-slate-300">Play / Pause</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">F</span><span class="font-sans text-slate-300">Fullscreen</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">C</span><span class="font-sans text-slate-300">Controls Panel</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">H</span><span class="font-sans text-slate-300">Zen Mode HUD</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">R</span><span class="font-sans text-slate-300">Recenter Cam</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">+ / -</span><span class="font-sans text-slate-300">Zoom In / Out</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">J</span><span class="font-sans text-slate-300">Toggle Jet</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl col-span-2 sm:col-span-3"><span class="text-slate-200 bg-white/[0.08] border border-white/10 px-1.5 py-0.5 rounded-md">1 – 5</span><span class="font-sans text-slate-300">Switch SMBH Preset (Sgr A* · Cen A · M87* · TON 618 · Phx A*)</span></div>
               </div>
             </div>
           </div>
@@ -1298,7 +1337,15 @@
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x02040a);
 
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 400);
+    function getResponsiveFov(aspect) {
+      if (aspect >= 1.0) return 42;
+      const baseHalfRad = (42 * Math.PI) / 360;
+      const compDeg = (2 * Math.atan(Math.tan(baseHalfRad) / Math.max(0.45, aspect)) * 180) / Math.PI;
+      return Math.min(72, Math.max(42, compDeg));
+    }
+
+    const initAspect = window.innerWidth / window.innerHeight;
+    const camera = new THREE.PerspectiveCamera(getResponsiveFov(initAspect), initAspect, 0.1, 400);
     camera.position.set(0.0, 2.25, 34.0);
 
     const controls = new OrbitControls(camera, canvas);
@@ -1577,8 +1624,9 @@
         if (rnd.x > threshold) {
           vec2 starCenter = vec2(0.26) + 0.48 * fract(rnd.yz * 7.13);
           float dist = length(local - starCenter);
-          float star = smoothstep(maxRadius, 0.015, dist) * (0.4 + 0.6 * rnd.y);
-          vec3 starTint = mix(vec3(1.0, 0.84, 0.66), vec3(0.74, 0.88, 1.0), rnd.z);
+          float star = pow(smoothstep(maxRadius, 0.008, dist), 2.4) * (0.35 + 0.65 * rnd.y);
+          vec3 warmTint = mix(vec3(1.0, 0.78, 0.56), vec3(0.98, 0.96, 0.94), smoothstep(0.0, 0.55, rnd.z));
+          vec3 starTint = mix(warmTint, vec3(0.74, 0.88, 1.0), smoothstep(0.55, 1.0, rnd.z));
           return starTint * star;
         }
         return vec3(0.0);
@@ -1590,10 +1638,11 @@
         float galPlane = exp(-abs(d.y * 0.82 - d.x * 0.44 + d.z * 0.36) * 5.2);
         float bandNoise = fbm5(vec2(atan(d.z, d.x) * 2.2, d.y * 4.5));
         float dustRift = smoothstep(0.32, 0.72, bandNoise);
-        vec3 sky = vec3(0.004, 0.007, 0.015) + vec3(0.022, 0.032, 0.056) * galPlane * dustRift;
+        vec3 sky = vec3(0.0035, 0.006, 0.013) + vec3(0.024, 0.034, 0.058) * galPlane * dustRift;
 
-        sky += sampleStarLayer(d, 150.0, 0.988, 11.0, 0.20) * 1.45;
-        sky += sampleStarLayer(d,  84.0, 0.992, 47.0, 0.17) * 2.05;
+        sky += sampleStarLayer(d, 260.0, 0.968,  7.0, 0.12) * (0.38 + 0.32 * galPlane);
+        sky += sampleStarLayer(d, 165.0, 0.989, 23.0, 0.115) * 1.15;
+        sky += sampleStarLayer(d,  92.0, 0.994, 59.0, 0.105) * 1.85;
 
         return sky;
       }
@@ -2262,6 +2311,7 @@
         const active = btn === closestBtn;
         btn.classList.toggle('bg-[#2997ff]', active);
         btn.classList.toggle('text-white', active);
+        btn.classList.toggle('ios-pill-active', active);
         btn.classList.toggle('text-slate-400', !active);
       });
     }
@@ -2361,14 +2411,14 @@
         statusDot.classList.add('bg-amber-400');
         if (isTrulyIdle && fpsEl) {
           fpsEl.textContent = '0 FPS · IDLE';
-          fpsEl.classList.remove('text-emerald-400');
+          fpsEl.classList.remove('text-slate-400');
           fpsEl.classList.add('text-amber-300');
         }
       } else {
         statusDot.classList.add('bg-[#2997ff]');
         statusDot.classList.remove('bg-amber-400');
         if (fpsEl) {
-          fpsEl.classList.add('text-emerald-400');
+          fpsEl.classList.add('text-slate-400');
           fpsEl.classList.remove('text-amber-300');
         }
       }
@@ -2648,10 +2698,12 @@
       const btnDopFull = document.getElementById('btn-doppler-full');
       btnDopCin.classList.toggle('bg-[#2997ff]', !state.dopplerFull);
       btnDopCin.classList.toggle('text-white', !state.dopplerFull);
+      btnDopCin.classList.toggle('ios-pill-active', !state.dopplerFull);
       btnDopCin.classList.toggle('text-slate-400', state.dopplerFull);
 
       btnDopFull.classList.toggle('bg-[#2997ff]', state.dopplerFull);
       btnDopFull.classList.toggle('text-white', state.dopplerFull);
+      btnDopFull.classList.toggle('ios-pill-active', state.dopplerFull);
       btnDopFull.classList.toggle('text-slate-400', !state.dopplerFull);
 
       // Sync 4-Angle Camera View Buttons (highlights closest elevation angle)
@@ -2663,6 +2715,7 @@
         const active = btn.dataset.preset === state.presetId;
         btn.classList.toggle('bg-[#2997ff]', active);
         btn.classList.toggle('text-white', active);
+        btn.classList.toggle('ios-pill-active', active);
         btn.classList.toggle('text-slate-300', !active);
         btn.classList.toggle('hover:bg-white/[0.08]', !active);
       });
@@ -2706,10 +2759,12 @@
 
       tabBtnPhysics.classList.toggle('bg-[#2997ff]', isPhys);
       tabBtnPhysics.classList.toggle('text-white', isPhys);
+      tabBtnPhysics.classList.toggle('ios-pill-active', isPhys);
       tabBtnPhysics.classList.toggle('text-slate-400', !isPhys);
 
       tabBtnDisplay.classList.toggle('bg-[#2997ff]', !isPhys);
       tabBtnDisplay.classList.toggle('text-white', !isPhys);
+      tabBtnDisplay.classList.toggle('ios-pill-active', !isPhys);
       tabBtnDisplay.classList.toggle('text-slate-400', isPhys);
     }
 
@@ -3051,6 +3106,7 @@
     // Responsive Resize Handler
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
+      camera.fov = getResponsiveFov(camera.aspect);
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(getTargetPixelRatio());
       renderer.setSize(window.innerWidth, window.innerHeight);
