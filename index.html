@@ -1,0 +1,3122 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SMBH Relativistic 3D Laboratory — WebGL2 STEM Simulation</title>
+
+  <!-- Synchronous Language Pre-Init (Zero Flicker via localStorage) -->
+  <script>
+    (function () {
+      try {
+        const savedLang = localStorage.getItem('smbh_lang');
+        window.__INITIAL_LANG__ = (savedLang === 'en' || savedLang === 'id') ? savedLang : 'id';
+      } catch (e) {
+        window.__INITIAL_LANG__ = 'id';
+      }
+      document.documentElement.lang = window.__INITIAL_LANG__;
+    })();
+  </script>
+
+  <!-- Tailwind CSS with Azure Blue Palette -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            azure: {
+              400: '#3898FF',
+              500: '#0A84FF',
+              600: '#007FFF',
+              700: '#0062CC'
+            }
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"SF Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Three.js 0.169.0 Import Map (WebGL2 + Post-Processing) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://esm.sh/three@0.169.0",
+        "three/addons/": "https://esm.sh/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --azure: #2997ff;
+      --azure-deep: #0071e3;
+      --spring-ease: cubic-bezier(0.34, 1.48, 0.64, 1);
+      --smooth-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #02040a;
+      color: #f1f5f9;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #gl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      z-index: 0;
+    }
+
+    /* Precision Observatory Smoked-Obsidian Glass */
+    .ios-glass {
+      background: linear-gradient(180deg, rgba(16, 20, 30, 0.80) 0%, rgba(9, 12, 19, 0.86) 100%);
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow:
+        0 16px 40px rgba(0, 0, 0, 0.56),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+
+    .ios-glass-subtle {
+      background: rgba(15, 19, 29, 0.72);
+      backdrop-filter: blur(16px) saturate(135%);
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    /* Tactile Spring Bounce Controls */
+    .spring-btn {
+      transition: transform 0.32s var(--spring-ease), background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.2s ease;
+    }
+    .spring-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Precision Lab Fader Slider with Dynamic Fill Track */
+    input[type="range"].ios-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        #2997ff 0%,
+        #2997ff var(--pct, 50%),
+        rgba(255, 255, 255, 0.12) var(--pct, 50%),
+        rgba(255, 255, 255, 0.12) 100%
+      );
+      outline: none;
+      cursor: pointer;
+      transition: height 0.22s var(--spring-ease);
+    }
+    input[type="range"].ios-slider:hover {
+      height: 5px;
+    }
+
+    input[type="range"].ios-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 2px solid #2997ff;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+      transition: transform 0.26s var(--spring-ease), box-shadow 0.2s ease;
+    }
+
+    input[type="range"].ios-slider:hover::-webkit-slider-thumb {
+      transform: scale(1.14);
+    }
+    input[type="range"].ios-slider:active::-webkit-slider-thumb {
+      transform: scale(1.26);
+      box-shadow: 0 0 0 5px rgba(41, 151, 255, 0.22);
+    }
+
+    input[type="range"].ios-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 2px solid #2997ff;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+      transition: transform 0.26s var(--spring-ease);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Clean thin scrollbars */
+    .thin-scroll::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+    }
+
+    /* Adaptive Layout + Spring Panel Transitions */
+    #inspector-panel {
+      transition: transform 0.44s var(--spring-ease), opacity 0.26s ease;
+    }
+    #telemetry-strip {
+      transition: transform 0.44s var(--spring-ease), opacity 0.26s ease;
+    }
+
+    .hud-hidden #inspector-panel,
+    .hud-hidden #preset-dock,
+    .hud-hidden #telemetry-strip {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(16px) scale(0.98);
+    }
+
+    @media (max-width: 1023px), (pointer: coarse) {
+      #inspector-panel {
+        position: fixed;
+        left: max(12px, var(--safe-left));
+        right: max(12px, var(--safe-right));
+        bottom: max(12px, var(--safe-bottom));
+        top: auto;
+        width: auto;
+        max-height: 46vh;
+        border-radius: 22px;
+        z-index: 25;
+      }
+      #inspector-panel.sheet-collapsed {
+        transform: translateY(calc(100% - 52px));
+      }
+      #preset-dock {
+        bottom: calc(max(12px, var(--safe-bottom)) + 64px);
+        transition: transform 0.38s var(--spring-ease), opacity 0.22s ease;
+      }
+      #inspector-panel:not(.sheet-collapsed) ~ #preset-dock {
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, 16px) scale(0.97);
+      }
+      #sheet-chevron {
+        display: inline-flex;
+      }
+      #panel-close-x {
+        display: none;
+      }
+    }
+
+    @media (min-width: 1024px) and (pointer: fine) and (hover: hover) {
+      #inspector-panel {
+        position: fixed;
+        top: var(--hud-panel-top, calc(max(14px, var(--safe-top)) + 62px));
+        left: max(16px, var(--safe-left));
+        bottom: auto;
+        width: clamp(300px, 21.5vw, 336px);
+        max-height: calc(100vh - var(--hud-panel-top, 76px) - 76px);
+        border-radius: 22px;
+      }
+      #inspector-panel.sheet-collapsed {
+        transform: translateX(calc(-100% - 28px));
+        opacity: 0;
+        pointer-events: none;
+      }
+      #preset-dock {
+        bottom: max(16px, var(--safe-bottom));
+        transition: transform 0.38s var(--spring-ease), opacity 0.22s ease;
+      }
+      #sheet-chevron {
+        display: none;
+      }
+      #panel-close-x {
+        display: inline-flex;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gl-canvas"></canvas>
+
+  <!-- STARTUP SHADER COMPILATION LOADER -->
+  <div
+    id="startup-loader"
+    class="fixed inset-0 z-40 flex items-center justify-center pointer-events-none transition-opacity duration-300"
+  >
+    <div class="ios-glass rounded-full px-5 py-3 flex items-center gap-3 border border-azure-400/35">
+      <span class="w-4 h-4 rounded-full border-2 border-azure-400 border-t-transparent animate-spin shrink-0"></span>
+      <span class="text-xs font-semibold tracking-wide text-slate-100" data-i18n="loadingShaders">
+        Menyiapkan Shader WebGL2…
+      </span>
+    </div>
+  </div>
+
+  <!-- TOP HUD BAR -->
+  <header
+    id="top-hud"
+    class="fixed top-0 left-0 right-0 z-30 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 pointer-events-none"
+    style="padding-top: max(12px, var(--safe-top));"
+  >
+    <!-- Left Cluster: Controls Toggle + Active Object Readout -->
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <button
+        id="btn-toggle-controls"
+        type="button"
+        aria-expanded="true"
+        aria-controls="inspector-panel"
+        class="ios-glass spring-btn hover:bg-white/10 rounded-2xl px-3.5 py-2 min-h-[42px] min-w-[42px] text-xs font-medium flex items-center gap-2 text-slate-100 border border-white/15"
+        title="Show / Hide Controls (C)"
+      >
+        <svg class="w-4 h-4 text-[#2997ff] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+        </svg>
+        <span class="hidden sm:inline" data-i18n="btnControls">Kontrol</span>
+      </button>
+
+      <!-- Active Object Title Pill -->
+      <div class="ios-glass flex items-center gap-2.5 rounded-2xl px-3.5 py-1.5 min-h-[42px]">
+        <span id="status-dot" class="inline-flex rounded-full h-2 w-2 bg-[#2997ff] shrink-0 transition-colors"></span>
+        <div class="leading-tight">
+          <div class="flex items-center gap-2">
+            <h1 id="hud-object-name" class="text-sm font-semibold tracking-tight text-white">Sagittarius A*</h1>
+            <span id="hud-regime-badge" class="text-[10px] font-mono font-medium uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-white/[0.07] text-slate-300 border border-white/10">
+              RIAF · 230 GHz
+            </span>
+          </div>
+          <p id="hud-object-sub" class="text-[11px] text-slate-400 font-mono tabular-nums">
+            4.30 × 10⁶ M☉ · a* = +0.90 (Pro) · 27.000 ly
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Controls: Unified AA Pill/Toggle, EN/ID Toggle, Refs, Fullscreen, Zen -->
+    <div class="flex items-center gap-1.5 flex-wrap justify-end pointer-events-auto">
+      <!-- Unified Anti-Aliasing Status & SSAA 2x Toggle -->
+      <button
+        id="btn-ssaa"
+        type="button"
+        aria-pressed="false"
+        class="ios-glass-subtle spring-btn hover:bg-white/10 rounded-2xl px-3 py-2 min-h-[42px] text-xs font-mono font-medium flex items-center gap-2 text-slate-200 border border-white/10"
+        title="Toggle SSAA 2x Supersampling (Disables MSAA when active)"
+      >
+        <span id="ssaa-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 transition-colors"></span>
+        <span id="aa-mode-text">MSAA 4x</span>
+        <span id="ssaa-pill-tag" class="text-[10px] font-sans font-semibold px-1.5 py-0.5 rounded-md bg-white/[0.08] text-slate-300">SSAA 2x</span>
+      </button>
+
+      <!-- Bilingual Toggle (EN / ID via localStorage) -->
+      <button
+        id="btn-lang"
+        type="button"
+        class="ios-glass-subtle spring-btn hover:bg-white/10 rounded-2xl px-3 py-2 min-h-[42px] min-w-[42px] text-[11px] font-mono font-semibold tracking-wide text-slate-200 border border-white/10"
+        title="Switch Language / Ganti Bahasa"
+      >
+        ID · EN
+      </button>
+
+      <!-- Scientific Reference & Keyboard Shortcuts Modal Button -->
+      <button
+        id="btn-refs"
+        type="button"
+        class="ios-glass-subtle spring-btn hover:bg-white/10 rounded-2xl px-3 py-2 min-h-[42px] min-w-[42px] text-xs font-medium text-slate-200 flex items-center gap-1.5 border border-white/10"
+        title="Science & Shortcuts"
+      >
+        <svg class="w-4 h-4 text-[#2997ff]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span data-i18n="btnRefs">Sains</span>
+      </button>
+
+      <!-- Fullscreen Toggle (Shortcut: F) -->
+      <button
+        id="btn-fullscreen"
+        type="button"
+        aria-pressed="false"
+        class="ios-glass-subtle spring-btn hover:bg-white/10 rounded-2xl p-2.5 min-h-[42px] min-w-[42px] text-slate-300 hover:text-white flex items-center justify-center border border-white/10"
+        title="Fullscreen (F)"
+      >
+        <svg id="icon-fs-enter" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        </svg>
+        <svg id="icon-fs-exit" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25" />
+        </svg>
+      </button>
+
+      <!-- Toggle HUD Visibility (Zen Mode, Shortcut: H) -->
+      <button
+        id="btn-zen"
+        type="button"
+        class="ios-glass-subtle spring-btn hover:bg-white/10 rounded-2xl p-2.5 min-h-[42px] min-w-[42px] text-slate-300 hover:text-white flex items-center justify-center border border-white/10"
+        title="Toggle HUD (H)"
+      >
+        <svg id="icon-eye-open" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+        </svg>
+        <svg id="icon-eye-closed" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- RIGHT TELEMETRY CARD (Desktop, Tabular Astrophysical Symbols) -->
+  <aside
+    id="telemetry-strip"
+    class="hidden xl:flex flex-col gap-2.5 fixed right-4 z-20 w-64 ios-glass p-3.5"
+    style="top: var(--hud-panel-top, calc(max(14px, var(--safe-top)) + 62px)); border-radius: 22px;"
+  >
+    <div class="flex items-center justify-between border-b border-white/[0.08] pb-2">
+      <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300" data-i18n="telemetryTitle">
+        Telemetri Metrik
+      </span>
+      <span id="fps-counter" class="text-[11px] font-mono tabular-nums text-emerald-400">60 FPS</span>
+    </div>
+
+    <!-- Spin Regime Badge -->
+    <div class="flex items-center justify-between bg-white/[0.04] rounded-xl px-2.5 py-1.5 border border-white/[0.06] text-[11px]">
+      <span class="text-slate-400" data-i18n="lblSpinRegime">Rezim Spin</span>
+      <span id="val-spin-regime" class="font-mono font-medium text-slate-100">Prograde (+0.900)</span>
+    </div>
+
+    <div class="grid grid-cols-2 gap-1.5 text-xs tabular-nums">
+      <div class="bg-white/[0.04] rounded-xl px-2.5 py-2 border border-white/[0.06]">
+        <div class="flex items-center justify-between text-[10px] text-slate-400">
+          <span>R<sub>s</sub></span>
+          <span data-i18n="lblRsShort">Horizon</span>
+        </div>
+        <div id="val-rs" class="font-mono font-semibold text-white mt-0.5 truncate">0.085 AU</div>
+      </div>
+      <div class="bg-white/[0.04] rounded-xl px-2.5 py-2 border border-white/[0.06]">
+        <div class="flex items-center justify-between text-[10px] text-slate-400">
+          <span>r<sub>+</sub></span>
+          <span>Kerr</span>
+        </div>
+        <div id="val-rplus" class="font-mono font-semibold text-sky-300 mt-0.5">1.44 r<sub>g</sub></div>
+      </div>
+      <div class="bg-white/[0.04] rounded-xl px-2.5 py-2 border border-white/[0.06]">
+        <div class="flex items-center justify-between text-[10px] text-slate-400">
+          <span>r<sub>ph</sub></span>
+          <span>Photon</span>
+        </div>
+        <div id="val-rph" class="font-mono font-semibold text-amber-300 mt-0.5">1.56 r<sub>g</sub></div>
+      </div>
+      <div class="bg-white/[0.04] rounded-xl px-2.5 py-2 border border-white/[0.06]">
+        <div class="flex items-center justify-between text-[10px] text-slate-400">
+          <span>r<sub>ISCO</sub></span>
+          <span>Orbit</span>
+        </div>
+        <div id="val-isco" class="font-mono font-semibold text-emerald-300 mt-0.5">2.32 r<sub>g</sub></div>
+      </div>
+      <div class="bg-white/[0.04] rounded-xl px-2.5 py-2 border border-white/[0.06]">
+        <div class="flex items-center justify-between text-[10px] text-slate-400">
+          <span>η<sub>NT</sub></span>
+          <span data-i18n="lblEffShort">Efisiensi</span>
+        </div>
+        <div id="val-eff" class="font-mono font-semibold text-white mt-0.5">15.58%</div>
+      </div>
+      <div class="bg-white/[0.04] rounded-xl px-2.5 py-2 border border-white/[0.06]">
+        <div class="flex items-center justify-between text-[10px] text-slate-400">
+          <span>T<sub>eff</sub></span>
+          <span data-i18n="lblTempShort">Emisi</span>
+        </div>
+        <div id="val-temp" class="font-mono font-semibold text-orange-300 mt-0.5 truncate">~6.0×10⁹ K</div>
+      </div>
+    </div>
+
+    <!-- Legend for 3D Metric Contours -->
+    <div id="telemetry-legend" class="pt-1.5 border-t border-white/[0.08] space-y-1 text-[11px] text-slate-400">
+      <div class="flex items-center gap-2"><span class="w-3 h-0.5 bg-sky-400 rounded"></span><span>r<sub>+</sub> Event Horizon</span></div>
+      <div class="flex items-center gap-2"><span class="w-3 h-0.5 bg-indigo-400 rounded"></span><span>r<sub>E</sub> Ergosphere (2 r<sub>g</sub>)</span></div>
+      <div class="flex items-center gap-2"><span class="w-3 h-0.5 bg-amber-400 rounded"></span><span>r<sub>ph</sub> Critical Photon Orbit</span></div>
+      <div class="flex items-center gap-2"><span class="w-3 h-0.5 bg-emerald-400 rounded"></span><span>r<sub>ISCO</sub> Innermost Stable Orbit</span></div>
+    </div>
+  </aside>
+
+  <!-- INSPECTOR CONTROL PANEL (Precision Observatory Dock / Mobile Bottom Sheet) -->
+  <aside id="inspector-panel" class="ios-glass z-20 flex flex-col overflow-hidden">
+    <!-- Sheet Header / Drag Handle -->
+    <div
+      id="sheet-toggle-bar"
+      class="flex items-center justify-between px-4 py-2.5 border-b border-white/[0.08] cursor-pointer shrink-0 min-h-[50px]"
+    >
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-200" data-i18n="panelControls">
+          Kontrol Simulasi
+        </span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button
+          id="btn-reset-preset"
+          type="button"
+          class="spring-btn text-[11px] font-medium text-slate-300 hover:text-white px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10"
+          data-i18n="btnReset"
+        >
+          Reset
+        </button>
+        <span id="sheet-chevron" class="items-center justify-center w-6 h-6 rounded-lg bg-white/[0.06] text-slate-300 transition-transform duration-300">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </span>
+        <span id="panel-close-x" class="items-center justify-center w-6 h-6 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] text-slate-300 transition-colors" title="Hide Controls (C)">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </span>
+      </div>
+    </div>
+
+    <!-- Segmented Tab Switcher: Physics vs Display -->
+    <div class="px-3.5 pt-2.5 shrink-0">
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+        <button
+          id="tab-btn-physics"
+          type="button"
+          class="spring-btn py-1.5 rounded-lg text-xs font-semibold bg-[#2997ff] text-white transition-all"
+          data-i18n="tabPhysics"
+        >
+          Fisika & Metrik
+        </button>
+        <button
+          id="tab-btn-display"
+          type="button"
+          class="spring-btn py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all"
+          data-i18n="tabDisplay"
+        >
+          Tampilan & GPU
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable Controls Body -->
+    <div class="p-3.5 overflow-y-auto thin-scroll space-y-3.5">
+      <!-- Compact Mobile Telemetry Summary -->
+      <div class="xl:hidden grid grid-cols-3 gap-1.5 text-[11px] bg-white/[0.04] rounded-xl p-2 border border-white/[0.08] tabular-nums">
+        <div>
+          <span class="text-slate-400 block text-[9px]">R<sub>s</sub></span>
+          <span id="m-val-rs" class="font-mono font-semibold text-white">0.085 AU</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[9px]">r<sub>+</sub> / r<sub>ISCO</sub></span>
+          <span id="m-val-isco" class="font-mono font-semibold text-emerald-300">1.44 / 2.32</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[9px]">η<sub>NT</sub></span>
+          <span id="m-val-eff" class="font-mono font-semibold text-[#2997ff]">15.6%</span>
+        </div>
+      </div>
+
+      <!-- TAB 1: PHYSICS & METRIC PARAMETERS -->
+      <div id="tab-panel-physics" class="space-y-3">
+        <!-- Mass Slider (Log10 M_sun: 6.0 to 10.7) -->
+        <div>
+          <div class="flex justify-between text-xs mb-1.5 tabular-nums">
+            <span class="text-slate-300 font-medium" data-i18n="ctrlMass">Massa Lubang Hitam</span>
+            <span id="lbl-mass-val" class="font-mono text-slate-100 font-semibold">4.30 × 10⁶ M☉</span>
+          </div>
+          <input id="slider-mass" type="range" min="6.0" max="10.7" step="0.01" value="6.633" class="ios-slider" />
+        </div>
+
+        <!-- Signed Kerr Spin a* (-0.998 Retrograde to +0.998 Prograde) -->
+        <div>
+          <div class="flex justify-between text-xs mb-1.5 tabular-nums">
+            <span class="text-slate-300 font-medium" data-i18n="ctrlSpin">Spin Kerr (a*)</span>
+            <span id="lbl-spin-val" class="font-mono text-slate-100 font-semibold">+0.900 (Pro)</span>
+          </div>
+          <input id="slider-spin" type="range" min="-0.998" max="0.998" step="0.002" value="0.90" class="ios-slider" />
+          <div class="flex justify-between text-[9px] font-mono text-slate-500 mt-1 px-0.5">
+            <span>-0.998 Retro</span>
+            <span>0 Schw</span>
+            <span>+0.998 Pro</span>
+          </div>
+        </div>
+
+        <!-- Disk Luminosity / Accretion Rate -->
+        <div>
+          <div class="flex justify-between text-xs mb-1.5 tabular-nums">
+            <span class="text-slate-300 font-medium" data-i18n="ctrlDisk">Intensitas Piringan Akresi</span>
+            <span id="lbl-disk-val" class="font-mono text-slate-100 font-semibold">1.05×</span>
+          </div>
+          <input id="slider-disk" type="range" min="0.0" max="2.0" step="0.05" value="1.05" class="ios-slider" />
+        </div>
+
+        <!-- Relativistic Jet Power -->
+        <div>
+          <div class="flex justify-between text-xs mb-1.5 tabular-nums">
+            <span class="text-slate-300 font-medium" data-i18n="ctrlJet">Daya Jet Relativistik</span>
+            <span id="lbl-jet-val" class="font-mono text-slate-100 font-semibold">OFF</span>
+          </div>
+          <input id="slider-jet" type="range" min="0.1" max="2.0" step="0.05" value="1.00" class="ios-slider" />
+        </div>
+
+        <!-- Simulation Time Speed -->
+        <div>
+          <div class="flex justify-between text-xs mb-1.5 tabular-nums">
+            <span class="text-slate-300 font-medium" data-i18n="ctrlSpeed">Laju Waktu Simulasi</span>
+            <span id="lbl-speed-val" class="font-mono text-slate-100 font-semibold">1.0×</span>
+          </div>
+          <input id="slider-speed" type="range" min="0.1" max="3.0" step="0.1" value="1.0" class="ios-slider" />
+        </div>
+
+        <!-- Active Preset Scientific Note -->
+        <div class="border-l-2 border-[#2997ff]/70 bg-white/[0.03] rounded-r-xl pl-3 pr-2.5 py-2 text-[11px] leading-relaxed text-slate-300">
+          <span class="font-semibold text-slate-200 block mb-0.5" data-i18n="lblAstroNote">Catatan Astrofisika:</span>
+          <span id="preset-note-text">...</span>
+        </div>
+      </div>
+
+      <!-- TAB 2: DISPLAY, LAYERS & GPU POWER MANAGEMENT -->
+      <div id="tab-panel-display" class="hidden space-y-3">
+        <!-- 4-Angle Camera View Switcher -->
+        <div>
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1.5" data-i18n="secCamAngle">
+            Sudut View Kamera
+          </span>
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+            <button
+              id="btn-cam-equator"
+              type="button"
+              data-elev="3.8"
+              class="cam-view-btn spring-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-[#2997ff] text-white transition-all min-h-[32px]"
+              data-i18n="camEquator"
+            >
+              Ekuator 3.8°
+            </button>
+            <button
+              id="btn-cam-eht"
+              type="button"
+              data-elev="17.0"
+              class="cam-view-btn spring-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-all min-h-[32px]"
+              data-i18n="camEht"
+            >
+              EHT 17°
+            </button>
+            <button
+              id="btn-cam-oblique"
+              type="button"
+              data-elev="45.0"
+              class="cam-view-btn spring-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-all min-h-[32px]"
+              data-i18n="camOblique"
+            >
+              Serong 45°
+            </button>
+            <button
+              id="btn-cam-polar"
+              type="button"
+              data-elev="85.0"
+              class="cam-view-btn spring-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-all min-h-[32px]"
+              data-i18n="camPolar"
+            >
+              Kutub 85°
+            </button>
+          </div>
+        </div>
+
+        <!-- Segmented Doppler Mode -->
+        <div>
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1.5" data-i18n="secDoppler">
+            Distribusi Kecerahan Doppler
+          </span>
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+            <button
+              id="btn-doppler-cinematic"
+              type="button"
+              class="spring-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-[#2997ff] text-white transition-all min-h-[32px]"
+              data-i18n="dopplerCinematic"
+            >
+              Simetris (DNGR)
+            </button>
+            <button
+              id="btn-doppler-full"
+              type="button"
+              class="spring-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-all min-h-[32px]"
+              data-i18n="dopplerFull"
+            >
+              Relativistik g³·⁵
+            </button>
+          </div>
+        </div>
+
+        <!-- Layer & Power Toggles -->
+        <div class="pt-1 border-t border-white/[0.08] space-y-1">
+          <label class="flex items-center justify-between py-1 cursor-pointer min-h-[34px]">
+            <span class="text-xs text-slate-200 font-medium" data-i18n="togJet">Jet Relativistik Kutub</span>
+            <input id="chk-jet" type="checkbox" class="sr-only peer" />
+            <div class="w-9 h-5 bg-white/15 rounded-full peer peer-checked:bg-[#2997ff] relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+          </label>
+
+          <label class="flex items-center justify-between py-1 cursor-pointer min-h-[34px]">
+            <span class="text-xs text-slate-200" data-i18n="togLensing">Pelensaan Gravitasi (Geodesik)</span>
+            <input id="chk-lensing" type="checkbox" checked class="sr-only peer" />
+            <div class="w-9 h-5 bg-white/15 rounded-full peer peer-checked:bg-[#2997ff] relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+          </label>
+
+          <label class="flex items-center justify-between py-1 cursor-pointer min-h-[34px]">
+            <span class="text-xs text-slate-200" data-i18n="togAnatomy">Kontur Horison & Orbit Kritis</span>
+            <input id="chk-anatomy" type="checkbox" class="sr-only peer" />
+            <div class="w-9 h-5 bg-white/15 rounded-full peer peer-checked:bg-[#2997ff] relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+          </label>
+
+          <label class="flex items-center justify-between py-1 cursor-pointer min-h-[34px]">
+            <span class="text-xs text-slate-200" data-i18n="togOrbiters">Gugus Materi & Partikel Plasma</span>
+            <input id="chk-orbiters" type="checkbox" class="sr-only peer" />
+            <div class="w-9 h-5 bg-white/15 rounded-full peer peer-checked:bg-[#2997ff] relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+          </label>
+
+          <label class="flex items-center justify-between py-1 cursor-pointer min-h-[34px]">
+            <span class="text-xs text-slate-200" data-i18n="togFlamm">Paraboloid Flamm (Irisan Spasial)</span>
+            <input id="chk-flamm" type="checkbox" class="sr-only peer" />
+            <div class="w-9 h-5 bg-white/15 rounded-full peer peer-checked:bg-[#2997ff] relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+          </label>
+
+          <label class="flex items-center justify-between py-1 cursor-pointer min-h-[34px]">
+            <span class="text-xs text-slate-200" data-i18n="togFpsCap">Batas 60 FPS (Hemat Daya GPU)</span>
+            <input id="chk-fpscap" type="checkbox" checked class="sr-only peer" />
+            <div class="w-9 h-5 bg-white/15 rounded-full peer peer-checked:bg-[#2997ff] relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+          </label>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- BOTTOM PRESET & NAVIGATION DOCK -->
+  <nav
+    id="preset-dock"
+    aria-label="Playback, Zoom and SMBH Presets"
+    class="fixed left-1/2 -translate-x-1/2 z-20 max-w-[96vw]"
+  >
+    <div class="ios-glass rounded-2xl p-1.5 flex items-center gap-1 overflow-x-auto thin-scroll">
+      <!-- Play / Pause Button -->
+      <button
+        id="btn-play-pause"
+        type="button"
+        aria-pressed="false"
+        class="spring-btn px-2.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap min-h-[38px] min-w-[38px] flex items-center justify-center gap-1.5 bg-white/[0.07] hover:bg-white/[0.14] text-white shrink-0"
+        title="Play / Pause (Space)"
+      >
+        <svg id="icon-pause" class="w-3.5 h-3.5 text-[#2997ff]" fill="currentColor" viewBox="0 0 24 24">
+          <rect x="6" y="5" width="4" height="14" rx="1" />
+          <rect x="14" y="5" width="4" height="14" rx="1" />
+        </svg>
+        <svg id="icon-play" class="w-3.5 h-3.5 text-emerald-400 hidden" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M8 5.14v13.72a1 1 0 001.52.85l11-6.86a1 1 0 000-1.7l-11-6.86A1 1 0 008 5.14z" />
+        </svg>
+        <span id="idle-badge" class="hidden text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">
+          IDLE
+        </span>
+      </button>
+
+      <!-- Zoom Out (-) -->
+      <button
+        id="btn-zoom-out"
+        type="button"
+        class="spring-btn p-2 rounded-xl min-h-[38px] min-w-[38px] flex items-center justify-center bg-white/[0.04] hover:bg-white/[0.12] text-slate-300 hover:text-white shrink-0"
+        title="Zoom Out (-)"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.64 5.64a7.5 7.5 0 0011.01 11.01zM8 11h6" />
+        </svg>
+      </button>
+
+      <!-- Zoom In (+) -->
+      <button
+        id="btn-zoom-in"
+        type="button"
+        class="spring-btn p-2 rounded-xl min-h-[38px] min-w-[38px] flex items-center justify-center bg-white/[0.04] hover:bg-white/[0.12] text-slate-300 hover:text-white shrink-0"
+        title="Zoom In (+)"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.64 5.64a7.5 7.5 0 0011.01 11.01zM11 8v6m-3-3h6" />
+        </svg>
+      </button>
+
+      <!-- Quick Camera Recenter -->
+      <button
+        id="btn-recenter"
+        type="button"
+        class="spring-btn p-2 rounded-xl min-h-[38px] min-w-[38px] flex items-center justify-center bg-white/[0.04] hover:bg-white/[0.12] text-slate-300 hover:text-white shrink-0"
+        title="Recenter Camera (R)"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+      </button>
+
+      <div class="w-px h-5 bg-white/10 mx-0.5 shrink-0"></div>
+
+      <button data-preset="sgra" class="preset-btn spring-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap min-h-[38px]">
+        Sagittarius A*
+      </button>
+      <button data-preset="cena" class="preset-btn spring-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap min-h-[38px]">
+        Centaurus A
+      </button>
+      <button data-preset="m87" class="preset-btn spring-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap min-h-[38px]">
+        M87*
+      </button>
+      <button data-preset="ton618" class="preset-btn spring-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap min-h-[38px]">
+        TON 618
+      </button>
+      <button data-preset="phxa" class="preset-btn spring-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap min-h-[38px]">
+        Phoenix A*
+      </button>
+    </div>
+  </nav>
+
+  <!-- SCIENTIFIC REFERENCE & SHORTCUTS MODAL -->
+  <div
+    id="refs-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-md"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="ios-glass rounded-3xl max-w-2xl w-full max-h-[84vh] flex flex-col overflow-hidden border border-white/15">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]">
+        <h2 class="text-base font-bold text-white" data-i18n="modalTitle">
+          Referensi Ilmiah, Persamaan Metrik & Batasan Model
+        </h2>
+        <button
+          id="btn-close-refs"
+          type="button"
+          class="spring-btn w-8 h-8 rounded-xl bg-white/[0.08] hover:bg-white/[0.16] flex items-center justify-center text-slate-200"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto thin-scroll space-y-4 text-xs leading-relaxed text-slate-300">
+        <!-- Populated dynamically according to active language -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN WEBGL2 + THREE.JS MODULE -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
+    import { SSAARenderPass } from 'three/addons/postprocessing/SSAARenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    // =========================================================================
+    // 1. I18N BILINGUAL SYSTEM (Persisted synchronously in localStorage)
+    // =========================================================================
+    let currentLang = window.__INITIAL_LANG__ || 'id';
+
+    const I18N = {
+      id: {
+        btnControls: 'Kontrol',
+        btnRefs: 'Sains',
+        btnReset: 'Reset',
+        telemetryTitle: 'Telemetri Metrik',
+        lblSpinRegime: 'Rezim Spin',
+        lblRsShort: 'Horizon',
+        lblEffShort: 'Efisiensi',
+        lblTempShort: 'Emisi',
+        panelControls: 'Kontrol Simulasi',
+        tabPhysics: 'Fisika & Metrik',
+        tabDisplay: 'Tampilan & GPU',
+        ctrlMass: 'Massa Lubang Hitam',
+        ctrlSpin: 'Spin Kerr (a*)',
+        ctrlDisk: 'Intensitas Piringan Akresi',
+        ctrlJet: 'Daya Jet Relativistik',
+        ctrlSpeed: 'Laju Waktu Simulasi',
+        secCamAngle: 'Sudut View Kamera',
+        camEquator: 'Ekuator 3.8°',
+        camEht: 'EHT 17°',
+        camOblique: 'Serong 45°',
+        camPolar: 'Kutub 85°',
+        secDoppler: 'Distribusi Kecerahan Doppler',
+        dopplerCinematic: 'Simetris (DNGR)',
+        dopplerFull: 'Relativistik g³·⁵',
+        togJet: 'Jet Relativistik Kutub',
+        togLensing: 'Pelensaan Gravitasi (Geodesik)',
+        togAnatomy: 'Kontur Horison & Orbit Kritis',
+        togOrbiters: 'Gugus Materi & Partikel Plasma',
+        togFlamm: 'Paraboloid Flamm (Irisan Spasial)',
+        togFpsCap: 'Batas 60 FPS (Hemat Daya GPU)',
+        lblAstroNote: 'Catatan Astrofisika:',
+        loadingShaders: 'Menyiapkan Shader WebGL2…',
+        modalTitle: 'Referensi Ilmiah, Persamaan Metrik & Batasan Model',
+        modalHTML: `
+          <div class="space-y-3">
+            <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
+              <h3 class="text-azure-400 font-semibold text-sm mb-1.5">1. Metrik Kerr Prograde/Retrograde & Skala (r₉ = GM/c²)</h3>
+              <p class="mb-2">Menggunakan konstanta CODATA & IAU 2015 (<em>GM☉</em> = 1,3271244 × 10²⁰ m³ s⁻², <em>c</em> = 299.792.458 m s⁻¹) dengan rentang spin bertanda −0,998 ≤ a* ≤ +0,998:</p>
+              <ul class="list-disc pl-5 space-y-1 font-mono text-[11px] text-slate-200">
+                <li>Radius Schwarzschild: Rₛ = 2 r₉ = 2GM / c²</li>
+                <li>Horizon Peristiwa Kerr: r₊ = r₉ [1 + √(1 − a*²)]</li>
+                <li>Orbit Foton Ekuator: rₚₕ = 2 r₉ [1 + cos(⅔ arccos(−a*))] (1,0 → 4,0 r₉)</li>
+                <li>ISCO (Bardeen–Press–Teukolsky 1972): rᵢₛcₒ = r₉ [3 + Z₂ − sgn(a*)√((3−Z₁)(3+Z₁+2Z₂))]</li>
+                <li>Efisiensi Radiatif Novikov–Thorne: η(a*) = 1 − √(1 − 2r₉ / 3rᵢₛcₒ)</li>
+              </ul>
+            </div>
+
+            <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
+              <h3 class="text-azure-400 font-semibold text-sm mb-1.5">2. Rezim Akresi & Catatan Audit Ilmiah</h3>
+              <ul class="list-disc pl-5 space-y-1.5">
+                <li><strong>Sagittarius A* (4,30 × 10⁶ M☉):</strong> Rezim RIAF/ADAF (plasma tipis optis, puncak sub-mm 230 GHz; GRAVITY 2023 & EHT 2022). Orbit S2 berada di ~1.400 Rₛ sehingga digantikan gugus uji lokal 6–22 r₉.</li>
+                <li><strong>Centaurus A (5,5 × 10⁷ M☉):</strong> Pangkal jet parabolik bertepi terang (<em>edge-brightened</em>, EHT 2021). Pita debu NGC 5128 berskala kiloparsec jauh di luar tampilan horizon.</li>
+                <li><strong>M87* (6,5 × 10⁹ M☉):</strong> Rezim RIAF/MAD dengan kemiringan ~17° menuju Bumi (EHT 2019/2024).</li>
+                <li><strong>TON 618 (4,07 × 10¹⁰ M☉):</strong> Kuasar hiper-terang (<em>z</em> = 2,219) dengan piringan tipis Shakura–Sunyaev UV/biru-putih (Ge et al. 2019).</li>
+                <li><strong>Phoenix A* (~2,0 × 10¹⁰ M☉):</strong> Estimasi moderat; batas atas kalorimetri ~10¹¹ M☉ (Brockamp et al. 2016) melampaui batas fragmentasi piringan tipis King (2016).</li>
+              </ul>
+            </div>
+
+            <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
+              <h3 class="text-azure-400 font-semibold text-sm mb-1.5">3. Metodologi Render WebGL2 & Anti-Aliasing Siluet</h3>
+              <p>Geodesik foton diintegrasikan dengan metode Verlet adaptif, interpolasi sub-langkah pada horizon, serta <strong>Adaptive Silhouette 5-Sample RGSS + Karis Perceptual Tone-Space Averaging</strong> yang hanya aktif di ~3% piksel tepi bayangan & cincin foton—menghilangkan gerigi HDR bahkan saat SSAA 2x mati. <em>Paraboloid Flamm</em> menampilkan irisan spasial ekuator pada waktu konstan (<em>r ≥ Rₛ</em>).</p>
+            </div>
+
+            <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
+              <h3 class="text-azure-400 font-semibold text-sm mb-2">4. Pintasan Keyboard</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-[11px]">
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">Space</span><span class="font-sans text-slate-300">Play / Pause</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">F</span><span class="font-sans text-slate-300">Fullscreen</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">C</span><span class="font-sans text-slate-300">Panel Kontrol</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">H</span><span class="font-sans text-slate-300">Zen Mode HUD</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">R</span><span class="font-sans text-slate-300">Reset Kamera</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">+ / -</span><span class="font-sans text-slate-300">Zoom In / Out</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">J</span><span class="font-sans text-slate-300">On/Off Jet</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl col-span-2 sm:col-span-3"><span class="text-azure-400">1 – 5</span><span class="font-sans text-slate-300">Ganti Preset SMBH (Sgr A* · Cen A · M87* · TON 618 · Phx A*)</span></div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      en: {
+        btnControls: 'Controls',
+        btnRefs: 'Science',
+        btnReset: 'Reset',
+        telemetryTitle: 'Metric Telemetry',
+        lblSpinRegime: 'Spin Regime',
+        lblRsShort: 'Horizon',
+        lblEffShort: 'Efficiency',
+        lblTempShort: 'Emission',
+        panelControls: 'Simulation Controls',
+        tabPhysics: 'Physics & Metric',
+        tabDisplay: 'Display & GPU',
+        ctrlMass: 'Black Hole Mass',
+        ctrlSpin: 'Kerr Spin (a*)',
+        ctrlDisk: 'Accretion Disk Intensity',
+        ctrlJet: 'Relativistic Jet Power',
+        ctrlSpeed: 'Simulation Time Rate',
+        secCamAngle: 'Camera View Angle',
+        camEquator: 'Equator 3.8°',
+        camEht: 'EHT 17°',
+        camOblique: 'Oblique 45°',
+        camPolar: 'Polar 85°',
+        secDoppler: 'Doppler Brightness Profile',
+        dopplerCinematic: 'Symmetric (DNGR)',
+        dopplerFull: 'Relativistic g³·⁵',
+        togJet: 'Polar Relativistic Jet',
+        togLensing: 'Gravitational Lensing (Geodesic)',
+        togAnatomy: 'Horizon & Critical Orbit Contours',
+        togOrbiters: 'Orbiting Clumps & Plasma Knots',
+        togFlamm: "Flamm's Paraboloid (Spatial Slice)",
+        togFpsCap: '60 FPS Cap (GPU Power Saver)',
+        lblAstroNote: 'Astrophysics Note:',
+        loadingShaders: 'Compiling WebGL2 Shaders…',
+        modalTitle: 'Scientific References, Metric Equations & Model Scope',
+        modalHTML: `
+          <div class="space-y-3">
+            <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
+              <h3 class="text-azure-400 font-semibold text-sm mb-1.5">1. Signed Prograde/Retrograde Kerr Metric (r₉ = GM/c²)</h3>
+              <p class="mb-2">Follows CODATA & IAU 2015 constants (<em>GM☉</em> = 1.3271244 × 10²⁰ m³ s⁻², <em>c</em> = 299,792,458 m s⁻¹) across −0.998 ≤ a* ≤ +0.998:</p>
+              <ul class="list-disc pl-5 space-y-1 font-mono text-[11px] text-slate-200">
+                <li>Schwarzschild Radius: Rₛ = 2 r₉ = 2GM / c²</li>
+                <li>Kerr Event Horizon: r₊ = r₉ [1 + √(1 − a*²)]</li>
+                <li>Equatorial Photon Orbit: rₚₕ = 2 r₉ [1 + cos(⅔ arccos(−a*))] (1.0 → 4.0 r₉)</li>
+                <li>ISCO (Bardeen–Press–Teukolsky 1972): rᵢₛcₒ = r₉ [3 + Z₂ − sgn(a*)√((3−Z₁)(3+Z₁+2Z₂))]</li>
+                <li>Novikov–Thorne Radiative Efficiency: η(a*) = 1 − √(1 − 2r₉ / 3rᵢₛcₒ)</li>
+              </ul>
+            </div>
+
+            <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
+              <h3 class="text-azure-400 font-semibold text-sm mb-1.5">2. Accretion Regimes & Scientific Audit Notes</h3>
+              <ul class="list-disc pl-5 space-y-1.5">
+                <li><strong>Sagittarius A* (4.30 × 10⁶ M☉):</strong> RIAF/ADAF regime (optically thin sub-mm 230 GHz; GRAVITY 2023 & EHT 2022). Star S2's pericenter lies at ~1,400 Rₛ, so local test clumps at 6–22 r₉ are plotted.</li>
+                <li><strong>Centaurus A (5.5 × 10⁷ M☉):</strong> Edge-brightened parabolic jet launch zone resolved by EHT 2021. NGC 5128's kiloparsec dust lane lies far outside this horizon view.</li>
+                <li><strong>M87* (6.5 × 10⁹ M☉):</strong> RIAF/MAD accretion flow at ~17° viewing inclination (EHT 2019/2024).</li>
+                <li><strong>TON 618 (4.07 × 10¹⁰ M☉):</strong> Hyper-luminous quasar (<em>z</em> = 2.219) with thin UV/blue-white Shakura–Sunyaev disk (Ge et al. 2019).</li>
+                <li><strong>Phoenix A* (~2.0 × 10¹⁰ M☉):</strong> Moderate estimate; the ~10¹¹ M☉ calorimetric bound (Brockamp et al. 2016) exceeds the King (2016) thin-disk fragmentation limit.</li>
+              </ul>
+            </div>
+
+            <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
+              <h3 class="text-azure-400 font-semibold text-sm mb-1.5">3. WebGL2 Rendering & Silhouette Anti-Aliasing</h3>
+              <p>Null geodesics use adaptive Verlet integration, exact sub-step horizon interpolation, and <strong>Adaptive Silhouette 5-Sample RGSS + Karis Perceptual Tone-Space Averaging</strong> triggered only on ~3% of shadow-rim and photon-ring pixels—delivering smooth edges even with SSAA 2x OFF. <em>Flamm's Paraboloid</em> depicts the constant-time equatorial spatial slice (<em>r ≥ Rₛ</em>).</p>
+            </div>
+
+            <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
+              <h3 class="text-azure-400 font-semibold text-sm mb-2">4. Keyboard Shortcuts</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-[11px]">
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">Space</span><span class="font-sans text-slate-300">Play / Pause</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">F</span><span class="font-sans text-slate-300">Fullscreen</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">C</span><span class="font-sans text-slate-300">Controls Panel</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">H</span><span class="font-sans text-slate-300">Zen Mode HUD</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">R</span><span class="font-sans text-slate-300">Recenter Cam</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">+ / -</span><span class="font-sans text-slate-300">Zoom In / Out</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl"><span class="text-azure-400">J</span><span class="font-sans text-slate-300">Toggle Jet</span></div>
+                <div class="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-xl col-span-2 sm:col-span-3"><span class="text-azure-400">1 – 5</span><span class="font-sans text-slate-300">Switch SMBH Preset (Sgr A* · Cen A · M87* · TON 618 · Phx A*)</span></div>
+              </div>
+            </div>
+          </div>
+        `
+      }
+    };
+
+    function applyTranslations() {
+      const dict = I18N[currentLang];
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById('modal-body').innerHTML = dict.modalHTML;
+      document.getElementById('btn-lang').textContent = currentLang === 'id' ? 'ID · EN' : 'EN · ID';
+      updatePresetNote();
+    }
+
+    // =========================================================================
+    // 2. INDEXEDDB PERSISTENCE WRAPPER (SimDB)
+    // =========================================================================
+    const SimDB = {
+      dbName: 'SMBH_RelativisticLab_DB',
+      storeName: 'simulation_state',
+      version: 1,
+      _db: null,
+
+      async open() {
+        if (this._db) return this._db;
+        return new Promise((resolve) => {
+          try {
+            const req = indexedDB.open(this.dbName, this.version);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(this.storeName)) {
+                db.createObjectStore(this.storeName);
+              }
+            };
+            req.onsuccess = (e) => {
+              this._db = e.target.result;
+              resolve(this._db);
+            };
+            req.onerror = () => resolve(null);
+          } catch (_) {
+            resolve(null);
+          }
+        });
+      },
+
+      async save(key, value) {
+        const db = await this.open();
+        if (!db) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(this.storeName, 'readwrite');
+            tx.objectStore(this.storeName).put(value, key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (_) {
+            resolve(false);
+          }
+        });
+      },
+
+      async load(key) {
+        const db = await this.open();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(this.storeName, 'readonly');
+            const req = tx.objectStore(this.storeName).get(key);
+            req.onsuccess = () => resolve(req.result ?? null);
+            req.onerror = () => resolve(null);
+          } catch (_) {
+            resolve(null);
+          }
+        });
+      }
+    };
+
+    // =========================================================================
+    // 3. AUDITED ASTROPHYSICAL PRESETS & EXACT SIGNED KERR PHYSICS ENGINE
+    // =========================================================================
+    const PRESETS = {
+      sgra: {
+        id: 'sgra',
+        name: 'Sagittarius A*',
+        massLog: 6.633, // 4.297e6 M_sun (GRAVITY 2023)
+        spin: 0.90,
+        diskIntensity: 1.05,
+        jetPower: 1.00,
+        defaultJet: false,
+        regime: 0,
+        dopplerFull: false,
+        badge: 'RIAF · 230 GHz',
+        dist: { id: '27.000 ly', en: '27,000 ly' },
+        tempBaseK: 6.0e9,
+        tint: [1.0, 0.72, 0.36],
+        camPos: [0.0, 2.25, 34.0],
+        note: {
+          id: 'Pusat Bima Sakti (4,30 × 10⁶ M☉). Rezim RIAF/ADAF tenang (~10⁻⁸ L_Edd) tanpa jet dominan, ditampilkan pada inklinasi ekuator ~3,8° (profil Gargantua).',
+          en: 'Milky Way center (4.30 × 10⁶ M☉). Quiescent RIAF/ADAF flow (~10⁻⁸ L_Edd) without a dominant jet, framed at ~3.8° equatorial inclination (Gargantua profile).'
+        }
+      },
+      cena: {
+        id: 'cena',
+        name: 'Centaurus A',
+        massLog: 7.740, // 5.5e7 M_sun (EHT 2021)
+        spin: 0.70,
+        diskIntensity: 0.92,
+        jetPower: 1.35,
+        defaultJet: false,
+        regime: 0,
+        dopplerFull: true,
+        badge: 'RIAF + LIMB JET',
+        dist: { id: '12,4 Juta ly', en: '12.4 Mly' },
+        tempBaseK: 8.0e9,
+        tint: [1.0, 0.56, 0.24],
+        camPos: [0.0, 4.5, 35.0],
+        note: {
+          id: 'NGC 5128 (5,5 × 10⁷ M☉). EHT 2021 memotret pangkal jet kolimasi parabolik dengan tepi bersinar terang (edge-brightened). Pita debu galaksi berskala kiloparsec di luar tampilan horizon.',
+          en: 'NGC 5128 (5.5 × 10⁷ M☉). EHT 2021 resolved its edge-brightened parabolic jet launch zone. Its kiloparsec-scale dust lane lies far outside this horizon view.'
+        }
+      },
+      m87: {
+        id: 'm87',
+        name: 'M87* (Pōwehi)',
+        massLog: 9.813, // 6.5e9 M_sun (EHT 2019/2024)
+        spin: 0.90,
+        diskIntensity: 1.05,
+        jetPower: 1.45,
+        defaultJet: false,
+        regime: 0,
+        dopplerFull: true,
+        badge: 'RIAF/MAD + JET',
+        dist: { id: '54,8 Juta ly', en: '54.8 Mly' },
+        tempBaseK: 1.0e10,
+        tint: [1.0, 0.50, 0.18],
+        camPos: [0.0, 9.8, 32.0],
+        note: {
+          id: 'Inti Virgo A (6,5 × 10⁹ M☉). Kemiringan jet ~17° ke arah Bumi menciptakan asimetri kecerahan kuat akibat Doppler beaming relativistik g³·⁵.',
+          en: 'Virgo A core (6.5 × 10⁹ M☉). A ~17° jet viewing angle toward Earth produces strong brightness asymmetry via g³·⁵ relativistic Doppler beaming.'
+        }
+      },
+      ton618: {
+        id: 'ton618',
+        name: 'TON 618',
+        massLog: 10.610, // 4.07e10 M_sun (Ge et al. 2019)
+        spin: 0.95,
+        diskIntensity: 1.30,
+        jetPower: 0.85,
+        defaultJet: false,
+        regime: 1,
+        dopplerFull: true,
+        badge: 'QUASAR THIN DISK',
+        dist: { id: '10,4 Miliar ly (z=2,22)', en: '10.4 Gly (z=2.22)' },
+        tempBaseK: 2.8e4,
+        tint: [0.74, 0.88, 1.0],
+        camPos: [0.0, 2.8, 34.5],
+        note: {
+          id: 'Kuasar hiper-terang (~4,07 × 10¹⁰ M☉; estimasi lama 6,6 × 10¹⁰ M☉). Piringan tipis Shakura–Sunyaev memancarkan kontinum UV/optis biru-putih ekstrem.',
+          en: 'Hyper-luminous quasar (~4.07 × 10¹⁰ M☉; older estimate 6.6 × 10¹⁰ M☉). Its thin Shakura–Sunyaev disk radiates intense blue-white UV/optical emission.'
+        }
+      },
+      phxa: {
+        id: 'phxa',
+        name: 'Phoenix A*',
+        massLog: 10.301, // 2.0e10 M_sun moderate estimate
+        spin: 0.85,
+        diskIntensity: 1.10,
+        jetPower: 1.15,
+        defaultJet: false,
+        regime: 0,
+        dopplerFull: true,
+        badge: 'UMBH · RIAF/JET',
+        dist: { id: '5,8 Miliar ly (z=0,60)', en: '5.8 Gly (z=0.60)' },
+        tempBaseK: 5.0e9,
+        tint: [1.0, 0.64, 0.36],
+        camPos: [0.0, 5.2, 34.5],
+        note: {
+          id: 'Gugus Phoenix (estimasi moderat ~2 × 10¹⁰ M☉; batas atas kalorimetri ~10¹¹ M☉). Di atas ~5 × 10¹⁰ M☉ piringan tipis melampaui batas fragmentasi King.',
+          en: 'Phoenix Cluster core (moderate ~2 × 10¹⁰ M☉; calorimetric upper bound ~10¹¹ M☉). Above ~5 × 10¹⁰ M☉ thin disks exceed the King fragmentation limit.'
+        }
+      }
+    };
+
+    // Exact CODATA / IAU 2015 Physical Constants
+    const GM_SUN = 1.3271244e20; // m^3 s^-2
+    const C_LIGHT = 299792458.0;  // m s^-1
+    const AU_METERS = 1.495978707e11;
+
+    function computeKerrPhysics(massSolar, spinRaw) {
+      const a = Math.max(-0.998, Math.min(0.998, spinRaw));
+      const aAbs = Math.abs(a);
+      const sgn = a >= 0 ? 1.0 : -1.0;
+
+      const rgMeters = (GM_SUN * massSolar) / (C_LIGHT * C_LIGHT);
+      const rsMeters = 2.0 * rgMeters;
+      const rsAU = rsMeters / AU_METERS;
+      const rsKm = rsMeters / 1000.0;
+
+      // Kerr outer event horizon in r_g units
+      const rPlus = 1.0 + Math.sqrt(Math.max(0.0, 1.0 - aAbs * aAbs));
+
+      // Signed equatorial photon orbit (1.0 r_g prograde -> 3.0 r_g Schw -> 4.0 r_g retrograde)
+      const rPhoton = 2.0 * (1.0 + Math.cos((2.0 / 3.0) * Math.acos(-a)));
+
+      // Exact Signed Bardeen-Press-Teukolsky ISCO radius in r_g units
+      const oneMinusA2 = Math.max(1e-7, 1.0 - aAbs * aAbs);
+      const cbrtOneMinusA2 = Math.cbrt(oneMinusA2);
+      const z1 = 1.0 + cbrtOneMinusA2 * (Math.cbrt(1.0 + aAbs) + Math.cbrt(1.0 - aAbs));
+      const z2 = Math.sqrt(3.0 * aAbs * aAbs + z1 * z1);
+      const rIsco = 3.0 + z2 - sgn * Math.sqrt(Math.max(0.0, (3.0 - z1) * (3.0 + z1 + 2.0 * z2)));
+
+      // Novikov-Thorne radiative efficiency
+      const efficiency = 1.0 - Math.sqrt(Math.max(0.0, 1.0 - 2.0 / (3.0 * rIsco)));
+
+      return {
+        a,
+        aAbs,
+        sgn,
+        rgMeters,
+        rsMeters,
+        rsAU,
+        rsKm,
+        rPlus,
+        rPhoton,
+        rIsco,
+        efficiency
+      };
+    }
+
+    // Simulation State (Defaults: Sagittarius A* Equatorial Gargantua, Relativistic Jet OFF, 60 FPS Cap ON)
+    const state = {
+      presetId: 'sgra',
+      massLog: 6.633,
+      spin: 0.90,
+      diskIntensity: 1.05,
+      jetPower: 1.00,
+      jetEnabled: false,
+      timeSpeed: 1.0,
+      paused: false,
+      fpsCap60: true,
+      dopplerFull: false,
+      lensing: true,
+      anatomy: false,
+      orbiters: false,
+      flamm: false,
+      ssaa2x: false
+    };
+
+    // =========================================================================
+    // 4. WEBGL2 CONTEXT & ADAPTIVE ANTI-ALIASING DETECTION
+    // =========================================================================
+    const canvas = document.getElementById('gl-canvas');
+    const gl = canvas.getContext('webgl2', {
+      antialias: false,
+      alpha: false,
+      depth: true,
+      stencil: false,
+      powerPreference: 'high-performance'
+    });
+
+    if (!gl) {
+      document.body.innerHTML = '<div style="padding:2rem;color:#fff;font-family:sans-serif;">WebGL2 is required for this simulation.</div>';
+      throw new Error('WebGL2 unavailable');
+    }
+
+    // Client Environment Detection (Firefox vs True Desktop vs Mobile / Mobile Desktop-Site)
+    const ua = navigator.userAgent || '';
+    const isFirefox = /Firefox|FxiOS/i.test(ua);
+    const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+    const hasFinePointerAndHover = window.matchMedia('(pointer: fine) and (hover: hover)').matches;
+    const isTrueDesktop = !isFirefox && !isMobileUA && hasFinePointerAndHover;
+
+    const maxGpuSamples = gl.getParameter(gl.MAX_SAMPLES) || 4;
+    const defaultMSAASamples = isFirefox
+      ? 0
+      : isTrueDesktop
+        ? Math.min(4, maxGpuSamples)
+        : Math.min(2, maxGpuSamples);
+
+    function getTargetPixelRatio() {
+      const rawDpr = window.devicePixelRatio || 1;
+      return isTrueDesktop ? Math.min(rawDpr, 2.0) : Math.min(rawDpr, 1.5);
+    }
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      context: gl,
+      antialias: false,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(getTargetPixelRatio());
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x02040a);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 400);
+    camera.position.set(0.0, 2.25, 34.0);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 6.5;
+    controls.maxDistance = 85.0;
+    controls.rotateSpeed = 0.75;
+    controls.zoomSpeed = 0.85;
+
+    // Post-Processing Composer & Adaptive AA Pipeline
+    let composer = null;
+    let msaaTarget = null;
+    let renderPass = null;
+    let ssaaPass = null;
+    let smaaPass = null;
+    let bloomPass = null;
+    let outputPass = null;
+
+    function rebuildAntiAliasingPipeline() {
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      const pixelRatio = renderer.getPixelRatio();
+      const rtWidth = Math.max(1, Math.floor(width * pixelRatio));
+      const rtHeight = Math.max(1, Math.floor(height * pixelRatio));
+
+      if (ssaaPass && typeof ssaaPass.dispose === 'function') { ssaaPass.dispose(); ssaaPass = null; }
+      if (smaaPass && typeof smaaPass.dispose === 'function') { smaaPass.dispose(); smaaPass = null; }
+      if (bloomPass && typeof bloomPass.dispose === 'function') { bloomPass.dispose(); bloomPass = null; }
+      if (outputPass && typeof outputPass.dispose === 'function') { outputPass.dispose(); outputPass = null; }
+      if (composer && typeof composer.dispose === 'function') { composer.dispose(); composer = null; }
+      if (msaaTarget) {
+        msaaTarget.dispose();
+        msaaTarget = null;
+      }
+
+      // When SSAA 2x is ON -> MSAA is turned OFF (samples = 0)
+      const activeSamples = state.ssaa2x ? 0 : defaultMSAASamples;
+
+      msaaTarget = new THREE.WebGLRenderTarget(rtWidth, rtHeight, {
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        format: THREE.RGBAFormat,
+        type: THREE.HalfFloatType,
+        depthBuffer: true,
+        stencilBuffer: false,
+        samples: activeSamples
+      });
+
+      composer = new EffectComposer(renderer, msaaTarget);
+      composer.setPixelRatio(pixelRatio);
+      composer.setSize(width, height);
+
+      if (state.ssaa2x) {
+        ssaaPass = new SSAARenderPass(scene, camera);
+        ssaaPass.sampleLevel = 1; // 2^1 = 2x supersampling
+        ssaaPass.unbiased = true;
+        composer.addPass(ssaaPass);
+      } else {
+        renderPass = new RenderPass(scene, camera);
+        composer.addPass(renderPass);
+
+        // Lazy-instantiate SMAA only on Firefox when SSAA 2x is off
+        if (isFirefox) {
+          smaaPass = new SMAAPass(rtWidth, rtHeight);
+          composer.addPass(smaaPass);
+        }
+      }
+
+      // Half-resolution optical halation matching DNGR Gargantua bloom without GPU overload
+      bloomPass = new UnrealBloomPass(
+        new THREE.Vector2(Math.max(1, Math.floor(width * 0.5)), Math.max(1, Math.floor(height * 0.5))),
+        0.34,
+        0.58,
+        0.85
+      );
+      composer.addPass(bloomPass);
+
+      outputPass = new OutputPass();
+      composer.addPass(outputPass);
+
+      updateAABadgeUI();
+    }
+
+    function updateAABadgeUI() {
+      const aaText = document.getElementById('aa-mode-text');
+      const ssaaTag = document.getElementById('ssaa-pill-tag');
+      const btnSsaa = document.getElementById('btn-ssaa');
+      const ssaaDot = document.getElementById('ssaa-dot');
+
+      if (state.ssaa2x) {
+        aaText.textContent = 'MSAA OFF';
+        ssaaTag.textContent = 'SSAA 2x';
+        ssaaTag.classList.remove('bg-white/[0.08]', 'text-slate-300');
+        ssaaTag.classList.add('bg-[#2997ff]', 'text-white');
+        btnSsaa.setAttribute('aria-pressed', 'true');
+        btnSsaa.classList.remove('border-white/10');
+        btnSsaa.classList.add('border-[#2997ff]/50', 'text-white');
+        ssaaDot.classList.remove('bg-emerald-400');
+        ssaaDot.classList.add('bg-[#2997ff]');
+      } else {
+        const modeLabel = isFirefox ? 'SMAA' : `MSAA ${defaultMSAASamples}x`;
+        aaText.textContent = modeLabel;
+        ssaaTag.textContent = 'SSAA 2x';
+        ssaaTag.classList.add('bg-white/[0.08]', 'text-slate-300');
+        ssaaTag.classList.remove('bg-[#2997ff]', 'text-white');
+        btnSsaa.setAttribute('aria-pressed', 'false');
+        btnSsaa.classList.add('border-white/10');
+        btnSsaa.classList.remove('border-[#2997ff]/50', 'text-white');
+        ssaaDot.classList.add('bg-emerald-400');
+        ssaaDot.classList.remove('bg-[#2997ff]');
+      }
+    }
+
+    // =========================================================================
+    // 5. CUSTOM GLSL ES 3.00 RELATIVISTIC RAYMARCHING SHADER
+    //    + ADAPTIVE SILHOUETTE 5-SAMPLE RGSS + KARIS TONE-SPACE AVERAGING
+    // =========================================================================
+    const bhUniforms = {
+      uTime: { value: 0.0 },
+      uSpin: { value: 0.90 },
+      uRPlus: { value: 1.4359 },
+      uRIsco: { value: 2.3209 },
+      uDiskOuter: { value: 25.0 },
+      uDiskIntensity: { value: 1.05 },
+      uJetEnabled: { value: false },
+      uJetPower: { value: 1.00 },
+      uRegime: { value: 0 },
+      uDopplerFull: { value: false },
+      uLensing: { value: true },
+      uTint: { value: new THREE.Vector3(1.0, 0.72, 0.36) },
+      uInvViewProj: { value: new THREE.Matrix4() },
+      uViewProj: { value: new THREE.Matrix4() }
+    };
+
+    const bhVertexShader = /* glsl */ `
+      out vec2 vNdc;
+      void main() {
+        vNdc = position.xy;
+        gl_Position = vec4(position.xy, 0.9999, 1.0);
+      }
+    `;
+
+    const bhFragmentShader = /* glsl */ `
+      precision highp float;
+      precision highp int;
+
+      in vec2 vNdc;
+      layout(location = 0) out highp vec4 fragColor;
+
+      uniform float uTime;
+      uniform float uSpin;
+      uniform float uRPlus;
+      uniform float uRIsco;
+      uniform float uDiskOuter;
+      uniform float uDiskIntensity;
+      uniform bool uJetEnabled;
+      uniform float uJetPower;
+      uniform int uRegime;
+      uniform bool uDopplerFull;
+      uniform bool uLensing;
+      uniform vec3 uTint;
+      uniform mat4 uInvViewProj;
+      uniform mat4 uViewProj;
+
+      float getLuma(vec3 c) {
+        return dot(c, vec3(0.2126, 0.7152, 0.0722));
+      }
+
+      // Karis Perceptual Tone-Space Compression for Jaggie-Free HDR Averaging
+      vec3 toTone(vec3 c) {
+        return c / (1.0 + 0.85 * getLuma(c));
+      }
+
+      vec3 fromTone(vec3 t) {
+        return t / max(0.06, 1.0 - 0.85 * getLuma(t));
+      }
+
+      float hash12(vec2 p) {
+        vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+        p3 += dot(p3, p3.yzx + 33.33);
+        return fract((p3.x + p3.y) * p3.z);
+      }
+
+      vec3 hash33(vec3 p3) {
+        p3 = fract(p3 * vec3(0.1031, 0.1030, 0.0973));
+        p3 += dot(p3, p3.yxz + 33.33);
+        return fract((p3.xxy + p3.yxx) * p3.zyx);
+      }
+
+      float noise2D(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        float a = hash12(i);
+        float b = hash12(i + vec2(1.0, 0.0));
+        float c = hash12(i + vec2(0.0, 1.0));
+        float d = hash12(i + vec2(1.0, 1.0));
+        return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+      }
+
+      float fbm5(vec2 p) {
+        float val = 0.0;
+        float amp = 0.5;
+        mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+        for (int i = 0; i < 5; i++) {
+          val += amp * noise2D(p);
+          p = rot * p * 2.05 + vec2(13.7, 29.3);
+          amp *= 0.5;
+        }
+        return val;
+      }
+
+      // Seamless 360-degree Periodic Azimuthal FBM (Zero atan branch-cut seam)
+      float seamlessRingFbm(float radialCoord, float angle, float harmonic, float timeShift) {
+        vec2 circle = vec2(cos(angle), sin(angle)) * harmonic;
+        float nA = fbm5(vec2(radialCoord - timeShift, circle.x + circle.y * 0.72));
+        float nB = fbm5(vec2(radialCoord * 1.16 - timeShift * 0.82, circle.y - circle.x * 0.72 + 19.4));
+        return 0.5 * (nA + nB);
+      }
+
+      // Warm Cream-Gold (Gargantua), Full Planck Blackbody & UV/Optical Quasar Thin-Disk Palette
+      vec3 blackbodyColor(float tempNorm, bool fullPhysics, int regime) {
+        float t = clamp(tempNorm, 0.05, 3.2);
+        if (regime == 1) {
+          vec3 cDeepBlue = vec3(0.20, 0.44, 0.96);
+          vec3 cIceBlue  = vec3(0.56, 0.80, 1.00);
+          vec3 cBlueWht  = vec3(0.84, 0.93, 1.00);
+          vec3 cCoreWht  = vec3(0.96, 0.99, 1.00);
+          vec3 col = mix(cDeepBlue, cIceBlue, smoothstep(0.10, 0.55, t));
+          col = mix(col, cBlueWht, smoothstep(0.55, 1.15, t));
+          col = mix(col, cCoreWht, smoothstep(1.15, 2.10, t));
+          return col;
+        }
+        if (!fullPhysics) {
+          vec3 cOuter  = vec3(0.58, 0.22, 0.06);
+          vec3 cAmber  = vec3(0.96, 0.58, 0.22);
+          vec3 cGold   = vec3(1.00, 0.85, 0.58);
+          vec3 cCream  = vec3(1.00, 0.97, 0.91);
+          vec3 col = mix(cOuter, cAmber, smoothstep(0.08, 0.45, t));
+          col = mix(col, cGold, smoothstep(0.45, 0.92, t));
+          col = mix(col, cCream, smoothstep(0.92, 1.55, t));
+          return col;
+        } else {
+          vec3 cRed    = vec3(0.85, 0.14, 0.02);
+          vec3 cOrange = vec3(1.00, 0.44, 0.08);
+          vec3 cGold   = vec3(1.00, 0.82, 0.42);
+          vec3 cWhite  = vec3(0.96, 0.98, 1.00);
+          vec3 cBlue   = vec3(0.62, 0.82, 1.00);
+          vec3 col = mix(cRed, cOrange, smoothstep(0.05, 0.45, t));
+          col = mix(col, cGold, smoothstep(0.45, 0.95, t));
+          col = mix(col, cWhite, smoothstep(0.95, 1.65, t));
+          col = mix(col, cBlue, smoothstep(1.65, 2.80, t));
+          return col;
+        }
+      }
+
+      vec3 sampleStarLayer(vec3 d, float scale, float threshold, float seedOffset, float maxRadius) {
+        vec3 ad = abs(d);
+        vec2 faceUv;
+        float faceId;
+        if (ad.x >= ad.y && ad.x >= ad.z) {
+          faceUv = d.yz / ad.x;
+          faceId = (d.x > 0.0) ? 0.0 : 1.0;
+        } else if (ad.y >= ad.x && ad.y >= ad.z) {
+          faceUv = d.xz / ad.y;
+          faceId = (d.y > 0.0) ? 2.0 : 3.0;
+        } else {
+          faceUv = d.xy / ad.z;
+          faceId = (d.z > 0.0) ? 4.0 : 5.0;
+        }
+        vec2 gridPos = (faceUv * 0.5 + 0.5) * scale;
+        vec2 cell = floor(gridPos);
+        vec2 local = fract(gridPos);
+        vec3 rnd = hash33(vec3(cell, faceId * 37.0 + seedOffset));
+        if (rnd.x > threshold) {
+          vec2 starCenter = vec2(0.26) + 0.48 * fract(rnd.yz * 7.13);
+          float dist = length(local - starCenter);
+          float star = smoothstep(maxRadius, 0.015, dist) * (0.4 + 0.6 * rnd.y);
+          vec3 starTint = mix(vec3(1.0, 0.84, 0.66), vec3(0.74, 0.88, 1.0), rnd.z);
+          return starTint * star;
+        }
+        return vec3(0.0);
+      }
+
+      // Pinpoint Lensed Background Starfield & World-Space Galactic Band
+      vec3 sampleLensedSky(vec3 dir) {
+        vec3 d = normalize(dir);
+        float galPlane = exp(-abs(d.y * 0.82 - d.x * 0.44 + d.z * 0.36) * 5.2);
+        float bandNoise = fbm5(vec2(atan(d.z, d.x) * 2.2, d.y * 4.5));
+        float dustRift = smoothstep(0.32, 0.72, bandNoise);
+        vec3 sky = vec3(0.004, 0.007, 0.015) + vec3(0.022, 0.032, 0.056) * galPlane * dustRift;
+
+        sky += sampleStarLayer(d, 150.0, 0.988, 11.0, 0.20) * 1.45;
+        sky += sampleStarLayer(d,  84.0, 0.992, 47.0, 0.17) * 2.05;
+
+        return sky;
+      }
+
+      // Evaluate Fibrous Accretion Disk Emission at Equatorial Plane (y = 0)
+      vec4 evaluateDisk(vec3 p, vec3 rayDir) {
+        float r = length(p.xz);
+        float rInner = max(uRPlus * 1.05, uRIsco);
+        if (r < rInner || r > uDiskOuter || uDiskIntensity <= 0.001) {
+          return vec4(0.0);
+        }
+
+        float radialNorm = clamp((r - rInner) / max(0.01, uDiskOuter - rInner), 0.0, 1.0);
+        float innerEdge = smoothstep(rInner, rInner + 0.42, r);
+        float outerTaper = smoothstep(1.0, 0.45, radialNorm);
+        float outerEdge = pow(1.0 - radialNorm, uRegime == 1 ? 1.55 : 1.95) * outerTaper;
+
+        // Signed Prograde (uSpin >= 0) vs Retrograde (uSpin < 0) Orbital Direction
+        float spinDir = (uSpin < 0.0) ? -1.0 : 1.0;
+        float phi = atan(p.z, p.x);
+        float omega = 1.0 / (pow(r, 1.35) + abs(uSpin));
+        float spiralAngle = phi + spinDir * (uTime * omega * 2.4 + log(max(r, 1.01)) * 4.5);
+
+        float nBroad = seamlessRingFbm(log(r) * 7.2, spiralAngle, 2.4, uTime * 0.14);
+        float nFine  = seamlessRingFbm(r * 1.55, spiralAngle * 2.0, 3.6, uTime * 0.22);
+        // Gentle logarithmic spiral wisps (silky filaments without 45-deg radial spoke banding)
+        float logSpiral = 0.5 + 0.5 * cos(2.0 * spiralAngle + log(max(r, 1.05)) * 4.2 + nBroad * 5.2);
+        float fineWisps = 0.5 + 0.5 * sin(r * 2.4 - spiralAngle * 3.0 + nFine * 6.4);
+        float filaments = mix(nBroad, nFine, 0.56) * mix(0.84, 1.16, mix(logSpiral, fineWisps, 0.62));
+
+        float innerGlow = exp(-(r - rInner) * 0.55) * 0.65;
+        float density = innerEdge * outerEdge * clamp(filaments * 1.35 + innerGlow * 0.4, 0.08, 1.65);
+
+        // Relativistic Orbital Velocity & Signed Doppler Factor g
+        vec3 tangent = normalize(vec3(-p.z, 0.0, p.x)) * spinDir;
+        float beta = clamp(sqrt(1.0 / max(1.35, r - 1.5 + uSpin * inversesqrt(max(r, 1.0)))), 0.05, 0.78);
+        float gamma = inversesqrt(max(0.15, 1.0 - beta * beta));
+        float mu = dot(tangent, -normalize(rayDir));
+        float gravLapse = sqrt(clamp(1.0 - uRPlus / max(r, uRPlus + 0.02), 0.06, 1.0));
+        float dopplerG = gravLapse / (gamma * (1.0 - beta * mu));
+
+        float beaming = uDopplerFull
+          ? pow(clamp(dopplerG, 0.30, 2.35), 3.5)
+          : pow(clamp(dopplerG, 0.58, 1.48), 0.75);
+
+        float radialTemp = pow(rInner / max(r, rInner), 0.62);
+        float effDopplerTemp = uDopplerFull ? dopplerG : mix(1.0, dopplerG, 0.32);
+        float obsTemp = radialTemp * effDopplerTemp * (uRegime == 1 ? 1.60 : 1.18) + innerGlow * 0.35;
+
+        vec3 baseCol = blackbodyColor(obsTemp, uDopplerFull || uRegime == 1, uRegime);
+        vec3 finalCol = (uRegime == 1)
+          ? mix(baseCol, baseCol * uTint * 1.18, 0.35)
+          : (uDopplerFull ? mix(baseCol, baseCol * uTint * 1.25, 0.45) : baseCol);
+
+        // Continuous optically-thick foreground disk body prevents rear arch & star bleed-through
+        float continuumOpacity = innerEdge * outerTaper * smoothstep(1.0, 0.52, radialNorm) * (uRegime == 1 ? 0.996 : 0.994);
+        float filamentAlpha = clamp(density * (uRegime == 1 ? 0.94 : 0.88) * uDiskIntensity, 0.0, 0.98);
+        float alpha = clamp(max(filamentAlpha, continuumOpacity * smoothstep(0.0, 0.35, uDiskIntensity)), 0.0, 0.996);
+
+        vec3 emission = finalCol * (density + innerGlow * 0.45) * beaming * uDiskIntensity * (uRegime == 1 ? 1.55 : 1.32);
+        return vec4(emission, alpha);
+      }
+
+      // Edge-Brightened Parabolic Relativistic Jet (EHT 2021 Centaurus A / M87*)
+      vec3 evaluateJetStep(vec3 p, vec3 rayDir, float stepLen) {
+        if (!uJetEnabled || uJetPower <= 0.001) return vec3(0.0);
+        float absY = abs(p.y);
+        if (absY < uRPlus * 0.95 || absY > 36.0) return vec3(0.0);
+
+        float jetRadius = 0.34 * pow(absY, 0.56) + 0.12;
+        float rCyl = length(p.xz);
+        if (rCyl > jetRadius * 1.45) return vec3(0.0);
+
+        float radialRatio = rCyl / jetRadius;
+        float sheath = exp(-pow((radialRatio - 0.78) / 0.25, 2.0)) * 1.08;
+        float spine = exp(-pow(radialRatio / 0.40, 2.0)) * 0.28;
+        float launchRamp = smoothstep(uRPlus * 0.95, uRPlus + 2.8, absY);
+        float profile = (sheath + spine) * launchRamp * launchRamp * exp(-absY * 0.068);
+
+        float phi = atan(p.z, p.x) + absY * 0.25;
+        float n = seamlessRingFbm(absY * 0.55, phi, 1.6, uTime * 2.2);
+
+        vec3 jetDir = vec3(0.0, sign(p.y), 0.0);
+        float betaJet = 0.76;
+        float muJet = dot(jetDir, -normalize(rayDir));
+        float gJet = 0.65 / (1.0 - betaJet * muJet);
+        float jetBoost = pow(clamp(gJet, 0.28, 2.45), 2.4);
+
+        vec3 jetColor = mix(vec3(0.18, 0.48, 1.0), vec3(0.68, 0.88, 1.0), n);
+        return jetColor * profile * (0.45 + 0.85 * n) * jetBoost * uJetPower * stepLen * 0.17;
+      }
+
+      // Reusable Affine-Parameter Kerr Geodesic Raymarcher (Origin-Concentric Horizon + D-Shaped Spin Asymmetry)
+      void traceGeodesic(vec3 ro, vec3 rd, out vec3 outCol, out float outCap, out float outMinR, out vec3 outHitPos) {
+        vec3 pos = ro;
+        vec3 vel = normalize(rd);
+
+        vec3 accumColor = vec3(0.0);
+        float transmittance = 1.0;
+        float fgRingVisibility = 1.0;
+        bool captured = false;
+        bool escaped = false;
+        vec3 hitWorldPos = pos + vel * 200.0;
+
+        // Conserved orbital angular momentum L = r x v; moderate spin asymmetry keeps shadow centered on jet axis
+        vec3 Lvec = cross(pos, vel);
+        float L2 = dot(Lvec, Lvec);
+        float Lmag = sqrt(max(L2, 1e-6));
+        float spinAlign = (Lmag > 1e-4) ? clamp(Lvec.y / Lmag, -1.0, 1.0) : 0.0;
+        float effSpin = clamp(0.42 * uSpin * spinAlign, -0.998, 0.998);
+        float rCrit = 2.0 * (1.0 + cos((2.0 / 3.0) * acos(-effSpin)));
+        float kerrCoupling = rCrit / 3.0;
+
+        float minRReached = length(pos);
+        float captureR = uRPlus * 1.002;
+
+        const int MAX_STEPS = 128;
+        for (int i = 0; i < MAX_STEPS; i++) {
+          float r = length(pos);
+          minRReached = min(minRReached, r);
+
+          if (r <= captureR) {
+            captured = true;
+            hitWorldPos = pos;
+            break;
+          }
+
+          if (r > 56.0 && dot(pos, vel) > 0.0) {
+            escaped = true;
+            break;
+          }
+
+          // Spatial step ds scaled by affine speed |vel| so dl = ds / |vel| preserves exact turning point rCrit
+          float speed = length(vel);
+          float ds = (r > 8.0)
+            ? clamp(0.25 * r, 0.85, 3.20)
+            : clamp(0.14 * max(0.30, r - captureR * 0.75), 0.05, 0.85);
+          float dl = ds / max(speed, 1.0);
+          vec3 prevPos = pos;
+
+          if (uLensing) {
+            float r2 = r * r;
+            float r5 = r2 * r2 * r;
+            vec3 accel = -3.0 * kerrCoupling * L2 * pos / max(r5, 1e-4);
+
+            vec3 midVel = vel + accel * (0.5 * dl);
+            pos += midVel * dl;
+            float rNext = length(pos);
+            float rNext2 = rNext * rNext;
+            vec3 accelNext = -3.0 * kerrCoupling * L2 * pos / max(rNext2 * rNext2 * rNext, 1e-4);
+            vel += 0.5 * (accel + accelNext) * dl;
+          } else {
+            pos += vel * ds;
+          }
+
+          // Continuous minimum radial distance along ray segment [prevPos, pos]
+          vec3 seg = pos - prevPos;
+          float segLenSq = dot(seg, seg);
+          float tClosest = (segLenSq > 1e-8) ? clamp(-dot(prevPos, seg) / segLenSq, 0.0, 1.0) : 0.0;
+          float segMinR = length(prevPos + seg * tClosest);
+          minRReached = min(minRReached, segMinR);
+
+          // Exact Sub-Step Ray-Sphere Horizon Intersection (Zero step quantization)
+          if (segMinR <= captureR) {
+            float aQ = segLenSq;
+            float bQ = 2.0 * dot(prevPos, seg);
+            float cQ = dot(prevPos, prevPos) - captureR * captureR;
+            float disc = max(0.0, bQ * bQ - 4.0 * aQ * cQ);
+            float tHit = (aQ > 1e-8) ? clamp((-bQ - sqrt(disc)) / (2.0 * aQ), 0.0, 1.0) : tClosest;
+            hitWorldPos = mix(prevPos, pos, tHit);
+            captured = true;
+            break;
+          }
+
+          // Equatorial Accretion Disk Midplane Crossing (y = 0)
+          if ((prevPos.y > 0.0 && pos.y <= 0.0) || (prevPos.y < 0.0 && pos.y >= 0.0)) {
+            float denom = abs(prevPos.y) + abs(pos.y);
+            float frac = denom > 1e-6 ? abs(prevPos.y) / denom : 0.5;
+            vec3 diskHit = mix(prevPos, pos, frac);
+
+            vec4 diskSample = evaluateDisk(diskHit, vel);
+            if (diskSample.a > 0.001) {
+              if (dot(diskHit, ro) > 0.0) {
+                fgRingVisibility *= (1.0 - smoothstep(0.08, 0.50, diskSample.a));
+              }
+              accumColor += transmittance * diskSample.rgb;
+              transmittance *= (1.0 - diskSample.a);
+              if (transmittance < 0.015) {
+                transmittance = 0.0;
+                break;
+              }
+            }
+          }
+
+          // Relativistic Jet Volumetric Contribution (use true spatial step length)
+          if (uJetEnabled && uJetPower > 0.001 && transmittance > 0.02) {
+            float spatialStep = sqrt(max(segLenSq, 0.0));
+            accumColor += transmittance * evaluateJetStep(pos, vel, spatialStep);
+          }
+        }
+
+        // Capture rays still trapped inside critical photon shell after MAX_STEPS
+        if (!captured && !escaped && uLensing && length(pos) < rCrit * 1.05) {
+          captured = true;
+          hitWorldPos = normalize(pos) * captureR;
+        }
+
+        // Seamless Inner Photon Sub-Ring anchored onto shadow rim (eliminates dark valley gap)
+        if (!captured && uLensing && uDiskIntensity > 0.01 && fgRingVisibility > 0.01) {
+          float ringWidth = max(0.085, 0.060 * rCrit);
+          float subRing = exp(-pow((minRReached - rCrit * 1.008) / ringWidth, 2.0));
+          vec3 ringTint = (uRegime == 1)
+            ? vec3(0.76, 0.91, 1.00)
+            : blackbodyColor(1.30, uDopplerFull, uRegime);
+          accumColor += transmittance * fgRingVisibility * ringTint * subRing * 0.42 * uDiskIntensity;
+        }
+
+        // Lensed Background Celestial Sphere
+        if (!captured && transmittance > 0.005) {
+          accumColor += transmittance * sampleLensedSky(vel);
+        }
+
+        // Gentle Soft HDR Shoulder (luma > 4.5) to prevent HDR aliasing & bloom flicker
+        float luma = getLuma(accumColor);
+        if (luma > 4.5) {
+          float compressed = 4.5 + 1.8 * tanh((luma - 4.5) / 1.8);
+          accumColor *= (compressed / luma);
+        }
+
+        outCol = accumColor;
+        outCap = captured ? 1.0 : 0.0;
+        outMinR = minRReached;
+        outHitPos = hitWorldPos;
+      }
+
+      float computeFragDepth(vec3 worldPoint) {
+        vec4 clipPos = uViewProj * vec4(worldPoint, 1.0);
+        float ndcZ = clipPos.z / clipPos.w;
+        return ndcZ * 0.5 + 0.5;
+      }
+
+      void main() {
+        vec4 nearWorld = uInvViewProj * vec4(vNdc, -1.0, 1.0);
+        vec4 farWorld  = uInvViewProj * vec4(vNdc,  1.0, 1.0);
+        nearWorld /= nearWorld.w;
+        farWorld  /= farWorld.w;
+
+        vec3 rayOrigin = cameraPosition;
+        vec3 rayDir = normalize(farWorld.xyz - nearWorld.xyz);
+
+        // Compute screen-space ray derivatives in uniform control flow BEFORE any branching
+        vec3 dRayDx = dFdx(rayDir);
+        vec3 dRayDy = dFdy(rayDir);
+
+        // Single call-site loop for Primary + 4-Sample RGSS so GPU compilers emit only 1 copy of traceGeodesic
+        const vec2 rgssOffsets[5] = vec2[5](
+          vec2( 0.000,  0.000),
+          vec2(-0.375, -0.125),
+          vec2( 0.125, -0.375),
+          vec2( 0.375,  0.125),
+          vec2(-0.125,  0.375)
+        );
+
+        vec3 finalCol = vec3(0.0);
+        vec3 toneSum = vec3(0.0);
+        float capSum = 0.0;
+        vec3 depthHitSum = vec3(0.0);
+        float totalSamples = 1.0;
+        bool needsSubpixelAA = false;
+
+        for (int s = 0; s < 5; s++) {
+          vec3 subDir = (s == 0)
+            ? rayDir
+            : normalize(rayDir + dRayDx * rgssOffsets[s].x + dRayDy * rgssOffsets[s].y);
+
+          vec3 subCol;
+          float subCap;
+          float subMinR;
+          vec3 subHitPos;
+          traceGeodesic(rayOrigin, subDir, subCol, subCap, subMinR, subHitPos);
+
+          if (s == 0) {
+            // All pixels in 2x2 quad execute s == 0 uniformly before any branch/break
+            float capEdge  = fwidth(subCap);
+            float lumaEdge = fwidth(getLuma(subCol));
+            float minREdge = fwidth(subMinR);
+            needsSubpixelAA =
+              (capEdge > 0.001) ||
+              (lumaEdge > 0.26) ||
+              (subMinR < uRPlus * 2.05 && minREdge > 0.06);
+
+            finalCol = subCol;
+            capSum = subCap;
+            depthHitSum = subHitPos * subCap;
+            if (!needsSubpixelAA) {
+              break;
+            }
+            toneSum = toTone(subCol);
+            totalSamples = 5.0;
+          } else {
+            toneSum += toTone(subCol);
+            capSum += subCap;
+            depthHitSum += subHitPos * subCap;
+          }
+        }
+
+        if (needsSubpixelAA) {
+          finalCol = fromTone(toneSum * 0.2);
+        }
+
+        // Write clean depth from interpolated horizon hit when majority of samples are captured
+        if (capSum > totalSamples * 0.5) {
+          vec3 avgHitPos = depthHitSum / max(1.0, capSum);
+          gl_FragDepth = computeFragDepth(avgHitPos);
+        } else {
+          gl_FragDepth = 0.99999;
+        }
+
+        fragColor = vec4(finalCol, 1.0);
+      }
+    `;
+
+    const bhQuadGeo = new THREE.PlaneGeometry(2, 2);
+    const bhShaderMat = new THREE.ShaderMaterial({
+      uniforms: bhUniforms,
+      vertexShader: bhVertexShader,
+      fragmentShader: bhFragmentShader,
+      depthWrite: true,
+      depthTest: true,
+      glslVersion: THREE.GLSL3
+    });
+    const bhMesh = new THREE.Mesh(bhQuadGeo, bhShaderMat);
+    bhMesh.frustumCulled = false;
+    bhMesh.renderOrder = -1000;
+    bhMesh.onBeforeRender = (_rend, _scn, cam) => {
+      // Update inside onBeforeRender so SSAARenderPass view-offset jitter reaches the raymarcher
+      viewProjMat.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+      bhUniforms.uViewProj.value.copy(viewProjMat);
+      bhUniforms.uInvViewProj.value.copy(viewProjMat).invert();
+    };
+    scene.add(bhMesh);
+
+    // =========================================================================
+    // 6. THREE.LINE / THREE.LINESEGMENTS (KERR ANATOMY, ORBITS & FLAMM'S GRID)
+    // =========================================================================
+    const anatomyGroup = new THREE.Group();
+    scene.add(anatomyGroup);
+
+    function createCircleLine(radius, segments, colorHex, opacity = 0.88) {
+      const pts = [];
+      for (let i = 0; i <= segments; i++) {
+        const theta = (i / segments) * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(theta) * radius, 0.03, Math.sin(theta) * radius));
+      }
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = new THREE.LineBasicMaterial({
+        color: colorHex,
+        transparent: true,
+        opacity,
+        depthWrite: false
+      });
+      return new THREE.Line(geo, mat);
+    }
+
+    const ehLine = createCircleLine(1.44, 128, 0x38bdf8, 0.95);     // r_+ Event Horizon
+    const ergoLine = createCircleLine(2.00, 128, 0x818cf8, 0.72);   // r_E = 2 r_g Equatorial Ergosphere
+    const photonLine = createCircleLine(1.56, 128, 0xfbbf24, 0.85); // r_ph Critical Photon Orbit
+    const iscoLine = createCircleLine(2.32, 144, 0x34d399, 0.90);   // r_ISCO
+
+    anatomyGroup.add(ehLine, ergoLine, photonLine, iscoLine);
+
+    // Precessing Relativistic Test-Body Trajectories (THREE.Line)
+    const orbitTrailGroup = new THREE.Group();
+    anatomyGroup.add(orbitTrailGroup);
+
+    const ORBIT_CONFIGS = [
+      { a: 8.5, e: 0.22, inc: 0.08, phase: 0.2, color: 0x38bdf8 },
+      { a: 11.2, e: 0.30, inc: -0.12, phase: 1.8, color: 0x60a5fa },
+      { a: 14.5, e: 0.18, inc: 0.15, phase: 3.4, color: 0x93c5fd },
+      { a: 18.0, e: 0.26, inc: -0.06, phase: 4.9, color: 0x7dd3fc }
+    ];
+
+    ORBIT_CONFIGS.forEach((cfg) => {
+      const pts = [];
+      const steps = 220;
+      const precessionRate = 6.0 / (cfg.a * (1.0 - cfg.e * cfg.e));
+      for (let i = 0; i <= steps; i++) {
+        const nu = (i / steps) * Math.PI * 4.2;
+        const r = (cfg.a * (1.0 - cfg.e * cfg.e)) / (1.0 + cfg.e * Math.cos(nu * (1.0 - precessionRate * 0.16)));
+        const angle = nu + cfg.phase;
+        const x = r * Math.cos(angle);
+        const z = r * Math.sin(angle);
+        const y = Math.sin(angle) * r * Math.sin(cfg.inc);
+        pts.push(new THREE.Vector3(x, y, z));
+      }
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = new THREE.LineBasicMaterial({
+        color: cfg.color,
+        transparent: true,
+        opacity: 0.34,
+        depthWrite: false
+      });
+      orbitTrailGroup.add(new THREE.Line(geo, mat));
+    });
+
+    // Flamm's Paraboloid Spatial Curvature Grid (THREE.LineSegments, r >= R_s = 2 r_g)
+    function buildFlammParaboloid() {
+      const vertices = [];
+      const rMin = 2.02;
+      const rMax = 24.0;
+      const radialSteps = 18;
+      const angularSteps = 48;
+      const yOffset = -3.8;
+
+      const zFlamm = (r) => -1.35 * Math.sqrt(Math.max(0, 2.0 * (r - 2.0))) + yOffset;
+
+      for (let i = 0; i <= radialSteps; i++) {
+        const t = i / radialSteps;
+        const r = rMin + (rMax - rMin) * (t * t);
+        const y = zFlamm(r);
+        for (let j = 0; j < angularSteps; j++) {
+          const a0 = (j / angularSteps) * Math.PI * 2;
+          const a1 = ((j + 1) / angularSteps) * Math.PI * 2;
+          vertices.push(
+            Math.cos(a0) * r, y, Math.sin(a0) * r,
+            Math.cos(a1) * r, y, Math.sin(a1) * r
+          );
+        }
+      }
+
+      for (let j = 0; j < angularSteps; j += 2) {
+        const ang = (j / angularSteps) * Math.PI * 2;
+        const cosA = Math.cos(ang);
+        const sinA = Math.sin(ang);
+        for (let i = 0; i < radialSteps; i++) {
+          const t0 = i / radialSteps;
+          const t1 = (i + 1) / radialSteps;
+          const r0 = rMin + (rMax - rMin) * (t0 * t0);
+          const r1 = rMin + (rMax - rMin) * (t1 * t1);
+          vertices.push(
+            cosA * r0, zFlamm(r0), sinA * r0,
+            cosA * r1, zFlamm(r1), sinA * r1
+          );
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+      const mat = new THREE.LineBasicMaterial({
+        color: 0x0a84ff,
+        transparent: true,
+        opacity: 0.24,
+        depthWrite: false
+      });
+      return new THREE.LineSegments(geo, mat);
+    }
+
+    const flammGrid = buildFlammParaboloid();
+    flammGrid.visible = state.flamm;
+    scene.add(flammGrid);
+
+    function updateAnatomyGeometry(phys) {
+      const scaleCircle = (lineObj, newR) => {
+        const posAttr = lineObj.geometry.attributes.position;
+        const segs = posAttr.count - 1;
+        for (let i = 0; i <= segs; i++) {
+          const theta = (i / segs) * Math.PI * 2;
+          posAttr.setXYZ(i, Math.cos(theta) * newR, 0.03, Math.sin(theta) * newR);
+        }
+        posAttr.needsUpdate = true;
+      };
+
+      scaleCircle(ehLine, phys.rPlus);
+      scaleCircle(photonLine, phys.rPhoton);
+      scaleCircle(iscoLine, phys.rIsco);
+    }
+
+    // =========================================================================
+    // 7. THREE.INSTANCEDMESH (ORBITING CLUMPS & COLLIMATED JET KNOTS)
+    // =========================================================================
+    const ORBITER_COUNT = 64;
+    const JET_PARTICLE_COUNT = 420;
+
+    const particleGeo = new THREE.IcosahedronGeometry(0.11, 1);
+
+    const orbiterMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.88,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const orbiterInstanced = new THREE.InstancedMesh(particleGeo, orbiterMat, ORBITER_COUNT);
+    orbiterInstanced.frustumCulled = false;
+    scene.add(orbiterInstanced);
+
+    const orbiterData = [];
+    for (let i = 0; i < ORBITER_COUNT; i++) {
+      const r = 6.2 + Math.random() * 16.5;
+      orbiterData.push({
+        r,
+        angle: Math.random() * Math.PI * 2,
+        inc: (Math.random() - 0.5) * 0.18,
+        scale: 0.45 + Math.random() * 0.75
+      });
+    }
+
+    const jetMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.48,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const jetInstanced = new THREE.InstancedMesh(particleGeo, jetMat, JET_PARTICLE_COUNT);
+    jetInstanced.frustumCulled = false;
+    scene.add(jetInstanced);
+
+    const jetData = [];
+    for (let i = 0; i < JET_PARTICLE_COUNT; i++) {
+      jetData.push({
+        hemi: i % 2 === 0 ? 1 : -1,
+        progress: Math.random(),
+        phi0: Math.random() * Math.PI * 2,
+        sheath: 0.55 + Math.random() * 0.55,
+        speed: 0.22 + Math.random() * 0.18,
+        scale: 0.4 + Math.random() * 0.7
+      });
+    }
+
+    const dummyMatrix = new THREE.Matrix4();
+    const dummyPos = new THREE.Vector3();
+    const dummyQuat = new THREE.Quaternion();
+    const dummyScale = new THREE.Vector3();
+    const dummyColor = new THREE.Color();
+
+    function updateInstancedSystems(simTime, phys) {
+      const showOrbiters = state.orbiters;
+      const showJet = state.jetEnabled && state.jetPower > 0.02;
+      orbiterInstanced.visible = showOrbiters;
+      jetInstanced.visible = showJet;
+      if (!showOrbiters && !showJet) return;
+
+      if (showOrbiters) {
+        for (let i = 0; i < ORBITER_COUNT; i++) {
+          const d = orbiterData[i];
+          const effR = Math.max(phys.rIsco + 0.6, d.r);
+          // Reverses orbital direction cleanly when a* < 0 (Retrograde)
+          const omega = 1.0 / (Math.pow(effR, 1.5) + phys.aAbs);
+          const theta = d.angle + phys.sgn * simTime * omega * 3.5;
+
+          const x = Math.cos(theta) * effR;
+          const z = Math.sin(theta) * effR;
+          const y = Math.sin(theta) * effR * d.inc;
+
+          dummyPos.set(x, y, z);
+          dummyScale.setScalar(d.scale);
+          dummyMatrix.compose(dummyPos, dummyQuat, dummyScale);
+          orbiterInstanced.setMatrixAt(i, dummyMatrix);
+
+          const tangentX = -Math.sin(theta) * phys.sgn;
+          const tangentZ = Math.cos(theta) * phys.sgn;
+          const toCamX = camera.position.x - x;
+          const toCamZ = camera.position.z - z;
+          const invLen = 1.0 / Math.max(0.001, Math.hypot(toCamX, toCamZ));
+          const approach = (tangentX * toCamX + tangentZ * toCamZ) * invLen;
+
+          if (approach > 0) {
+            dummyColor.setRGB(0.65 + 0.35 * approach, 0.85 + 0.15 * approach, 1.0);
+          } else {
+            dummyColor.setRGB(1.0, 0.65 + 0.25 * approach, 0.35 + 0.25 * approach);
+          }
+          orbiterInstanced.setColorAt(i, dummyColor);
+        }
+        orbiterInstanced.instanceMatrix.needsUpdate = true;
+        if (orbiterInstanced.instanceColor) orbiterInstanced.instanceColor.needsUpdate = true;
+      }
+
+      if (showJet) {
+        const jetScaleFactor = Math.min(1.35, state.jetPower);
+        for (let i = 0; i < JET_PARTICLE_COUNT; i++) {
+          const j = jetData[i];
+          const p = (j.progress + simTime * j.speed) % 1.0;
+          const zHeight = (phys.rPlus * 1.35 + p * 32.0) * j.hemi;
+          const absZ = Math.abs(zHeight);
+          const rParabolic = (0.34 * Math.pow(absZ, 0.56) + 0.12) * j.sheath;
+          const phi = j.phi0 + absZ * 0.22 - phys.sgn * simTime * 1.6;
+
+          dummyPos.set(Math.cos(phi) * rParabolic, zHeight, Math.sin(phi) * rParabolic);
+          const fade = Math.pow(Math.sin(p * Math.PI), 1.4) * jetScaleFactor;
+          dummyScale.set(j.scale * fade * 0.45, j.scale * fade * 1.35, j.scale * fade * 0.45);
+          dummyMatrix.compose(dummyPos, dummyQuat, dummyScale);
+          jetInstanced.setMatrixAt(i, dummyMatrix);
+
+          const camDirY = camera.position.y / Math.max(1.0, camera.position.length());
+          const approaching = (j.hemi * camDirY) > 0 ? 1.0 : 0.42;
+          dummyColor.setRGB(0.28 * approaching, 0.64 * approaching, 1.0 * approaching);
+          jetInstanced.setColorAt(i, dummyColor);
+        }
+        jetInstanced.instanceMatrix.needsUpdate = true;
+        if (jetInstanced.instanceColor) jetInstanced.instanceColor.needsUpdate = true;
+      }
+    }
+
+    // =========================================================================
+    // 8. TRUE ZERO-WASTE ON-DEMAND RENDER LOOP & UI SYNCHRONIZATION
+    // =========================================================================
+    let rafId = null;
+    let isInitialized = false;
+    let needsRender = true;
+    let cameraMoving = false;
+    let isUpdatingControls = false;
+    let dampingFramesLeft = 0;
+    let lastFrameTime = performance.now();
+    let lastRenderTime = 0;
+    let simTime = 0.0;
+    let frameCount = 0;
+    let fpsTimer = lastFrameTime;
+
+    const viewProjMat = new THREE.Matrix4();
+    const prevCamPos = new THREE.Vector3();
+    const springSpherical = new THREE.Spherical();
+    const springVec = new THREE.Vector3();
+
+    const camSpring = {
+      active: false,
+      recenterTarget: false,
+      radius: 34.0,
+      polar: Math.PI / 2 - (3.8 * Math.PI / 180),
+      azimuth: 0.0,
+      targetRadius: 34.0,
+      targetPolar: Math.PI / 2 - (3.8 * Math.PI / 180),
+      targetAzimuth: 0.0,
+      velRadius: 0.0,
+      velPolar: 0.0,
+      velAzimuth: 0.0
+    };
+
+    function syncSpringFromCamera() {
+      springVec.copy(camera.position).sub(controls.target);
+      springSpherical.setFromVector3(springVec);
+      camSpring.radius = springSpherical.radius;
+      camSpring.polar = springSpherical.phi;
+      camSpring.azimuth = springSpherical.theta;
+    }
+
+    function shortestAngleDelta(fromRad, toRad) {
+      let diff = (toRad - fromRad) % (Math.PI * 2);
+      if (diff > Math.PI) diff -= Math.PI * 2;
+      if (diff < -Math.PI) diff += Math.PI * 2;
+      return diff;
+    }
+
+    function updateCameraViewButtons(elevDeg) {
+      const camBtns = Array.from(document.querySelectorAll('.cam-view-btn'));
+      let closestBtn = camBtns[0];
+      let minDiff = Infinity;
+      camBtns.forEach((btn) => {
+        const diff = Math.abs(elevDeg - parseFloat(btn.dataset.elev));
+        if (diff < minDiff) {
+          minDiff = diff;
+          closestBtn = btn;
+        }
+      });
+      camBtns.forEach((btn) => {
+        const active = btn === closestBtn;
+        btn.classList.toggle('bg-[#2997ff]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+    }
+
+    function springToElevation(elevDeg) {
+      if (!camSpring.active) {
+        syncSpringFromCamera();
+        camSpring.targetRadius = camSpring.radius;
+        camSpring.targetAzimuth = camSpring.azimuth;
+        camSpring.velRadius = 0;
+        camSpring.velPolar = 0;
+        camSpring.velAzimuth = 0;
+      }
+      camSpring.recenterTarget = false;
+      camSpring.targetPolar = THREE.MathUtils.clamp(
+        Math.PI / 2 - (elevDeg * Math.PI / 180),
+        0.04,
+        Math.PI - 0.04
+      );
+      camSpring.active = true;
+      updateCameraViewButtons(elevDeg);
+      wakeRenderLoop(10);
+    }
+
+    function nudgeCameraZoom(factor) {
+      if (!camSpring.active) {
+        syncSpringFromCamera();
+        camSpring.targetRadius = camSpring.radius;
+        camSpring.targetPolar = camSpring.polar;
+        camSpring.targetAzimuth = camSpring.azimuth;
+        camSpring.velRadius = 0;
+        camSpring.velPolar = 0;
+        camSpring.velAzimuth = 0;
+      }
+      camSpring.recenterTarget = false;
+      const baseR = camSpring.targetRadius;
+      const clampedR = THREE.MathUtils.clamp(baseR * factor, controls.minDistance, controls.maxDistance);
+      if (Math.abs(clampedR - baseR) < 0.05) {
+        // Rubber-band spring bounce when hitting min/max zoom boundary
+        camSpring.velRadius += (factor < 1.0 ? -16.0 : 22.0);
+      } else {
+        camSpring.targetRadius = clampedR;
+      }
+      camSpring.active = true;
+      wakeRenderLoop(10);
+    }
+
+    function springRecenterCamera() {
+      const p = PRESETS[state.presetId] || PRESETS.sgra;
+      syncSpringFromCamera();
+      const targetPos = new THREE.Vector3(...p.camPos);
+      const targetSph = new THREE.Spherical().setFromVector3(targetPos);
+      camSpring.targetRadius = targetSph.radius;
+      camSpring.targetPolar = targetSph.phi;
+      camSpring.targetAzimuth = camSpring.azimuth + shortestAngleDelta(camSpring.azimuth, targetSph.theta);
+      camSpring.recenterTarget = true;
+      camSpring.velRadius = 0;
+      camSpring.velPolar = 0;
+      camSpring.velAzimuth = 0;
+      camSpring.active = true;
+      const targetElevDeg = Math.abs(Math.atan2(targetPos.y, Math.hypot(targetPos.x, targetPos.z)) * 180 / Math.PI);
+      updateCameraViewButtons(targetElevDeg);
+      wakeRenderLoop(10);
+    }
+
+    function scheduleNextFrame() {
+      if (rafId === null && isInitialized && !document.hidden) {
+        rafId = requestAnimationFrame(animate);
+      }
+    }
+
+    function wakeRenderLoop(dampingFrames = 1) {
+      needsRender = true;
+      dampingFramesLeft = Math.max(dampingFramesLeft, dampingFrames);
+      lastFrameTime = performance.now();
+      scheduleNextFrame();
+      updatePlaybackUI();
+    }
+
+    function updatePlaybackUI() {
+      const btnPlayPause = document.getElementById('btn-play-pause');
+      const iconPause = document.getElementById('icon-pause');
+      const iconPlay = document.getElementById('icon-play');
+      const idleBadge = document.getElementById('idle-badge');
+      const statusDot = document.getElementById('status-dot');
+      const fpsEl = document.getElementById('fps-counter');
+
+      const isTrulyIdle = state.paused && !cameraMoving && !camSpring.active && dampingFramesLeft <= 0 && !needsRender && rafId === null;
+
+      btnPlayPause.setAttribute('aria-pressed', String(state.paused));
+      iconPause.classList.toggle('hidden', state.paused);
+      iconPlay.classList.toggle('hidden', !state.paused);
+      idleBadge.classList.toggle('hidden', !state.paused);
+
+      if (state.paused) {
+        statusDot.classList.remove('bg-[#2997ff]');
+        statusDot.classList.add('bg-amber-400');
+        if (isTrulyIdle && fpsEl) {
+          fpsEl.textContent = '0 FPS · IDLE';
+          fpsEl.classList.remove('text-emerald-400');
+          fpsEl.classList.add('text-amber-300');
+        }
+      } else {
+        statusDot.classList.add('bg-[#2997ff]');
+        statusDot.classList.remove('bg-amber-400');
+        if (fpsEl) {
+          fpsEl.classList.add('text-emerald-400');
+          fpsEl.classList.remove('text-amber-300');
+        }
+      }
+    }
+
+    function animate(now) {
+      rafId = null;
+
+      if (document.hidden) {
+        return;
+      }
+
+      if (state.paused && !cameraMoving && !camSpring.active && dampingFramesLeft <= 0 && !needsRender) {
+        updatePlaybackUI();
+        return;
+      }
+
+      if (state.fpsCap60 && !needsRender && (now - lastRenderTime) < 13.5) {
+        scheduleNextFrame();
+        return;
+      }
+      lastRenderTime = now;
+
+      const dt = Math.min(0.05, Math.max(0.0, (now - lastFrameTime) / 1000.0));
+      lastFrameTime = now;
+
+      if (!state.paused) {
+        simTime += dt * state.timeSpeed;
+      }
+
+      prevCamPos.copy(camera.position);
+
+      if (camSpring.active) {
+        const dtS = Math.min(0.033, dt > 0.001 ? dt : 0.016);
+        const k = 145.0; // Underdamped stiffness (~8% spring bounce)
+        const c = 14.0;  // Damping ratio ~0.58
+
+        const errR = camSpring.targetRadius - camSpring.radius;
+        const errP = camSpring.targetPolar - camSpring.polar;
+        const errA = camSpring.targetAzimuth - camSpring.azimuth;
+
+        camSpring.velRadius += (k * errR - c * camSpring.velRadius) * dtS;
+        camSpring.velPolar += (k * errP - c * camSpring.velPolar) * dtS;
+        camSpring.velAzimuth += (k * errA - c * camSpring.velAzimuth) * dtS;
+
+        camSpring.radius = Math.max(4.5, camSpring.radius + camSpring.velRadius * dtS);
+        camSpring.polar = THREE.MathUtils.clamp(camSpring.polar + camSpring.velPolar * dtS, 0.03, Math.PI - 0.03);
+        camSpring.azimuth += camSpring.velAzimuth * dtS;
+
+        if (camSpring.recenterTarget) {
+          controls.target.lerp(new THREE.Vector3(0, 0, 0), Math.min(1.0, dtS * 10.0));
+        }
+
+        camera.position.setFromSphericalCoords(camSpring.radius, camSpring.polar, camSpring.azimuth).add(controls.target);
+        isUpdatingControls = true;
+        controls.update();
+        isUpdatingControls = false;
+
+        const settled =
+          Math.abs(errR) < 0.008 && Math.abs(camSpring.velRadius) < 0.02 &&
+          Math.abs(errP) < 0.0008 && Math.abs(camSpring.velPolar) < 0.003 &&
+          Math.abs(errA) < 0.0008 && Math.abs(camSpring.velAzimuth) < 0.003 &&
+          (!camSpring.recenterTarget || controls.target.lengthSq() < 1e-5);
+
+        if (settled) {
+          camSpring.radius = camSpring.targetRadius;
+          camSpring.polar = camSpring.targetPolar;
+          camSpring.azimuth = camSpring.targetAzimuth;
+          if (camSpring.recenterTarget) controls.target.set(0, 0, 0);
+          camera.position.setFromSphericalCoords(camSpring.radius, camSpring.polar, camSpring.azimuth).add(controls.target);
+          isUpdatingControls = true;
+          controls.update();
+          isUpdatingControls = false;
+          camSpring.active = false;
+          syncSimulationFromState();
+          schedulePersistState();
+        }
+      } else {
+        isUpdatingControls = true;
+        controls.update();
+        isUpdatingControls = false;
+      }
+
+      const camDeltaSq = camera.position.distanceToSquared(prevCamPos);
+      if (camDeltaSq > 1e-7) {
+        dampingFramesLeft = Math.max(dampingFramesLeft, 2);
+      } else if (dampingFramesLeft > 0) {
+        dampingFramesLeft--;
+      }
+      needsRender = false;
+
+      camera.updateMatrixWorld();
+      bhUniforms.uTime.value = simTime;
+
+      const phys = computeKerrPhysics(Math.pow(10, state.massLog), state.spin);
+      updateInstancedSystems(simTime, phys);
+
+      composer.render();
+
+      const startupLoader = document.getElementById('startup-loader');
+      if (startupLoader && !startupLoader.classList.contains('opacity-0')) {
+        startupLoader.classList.add('opacity-0');
+        setTimeout(() => startupLoader.classList.add('hidden'), 320);
+      }
+
+      const shouldContinue = !state.paused || cameraMoving || camSpring.active || dampingFramesLeft > 0 || needsRender;
+      if (shouldContinue) {
+        scheduleNextFrame();
+        frameCount++;
+        if (now - fpsTimer >= 600) {
+          const fps = Math.round((frameCount * 1000) / (now - fpsTimer));
+          document.getElementById('fps-counter').textContent = `${fps} FPS`;
+          frameCount = 0;
+          fpsTimer = now;
+        }
+      } else {
+        frameCount = 0;
+        fpsTimer = now;
+        updatePlaybackUI();
+      }
+    }
+
+    function formatScientificMass(massSolar) {
+      const exp = Math.floor(Math.log10(massSolar));
+      const mantissa = massSolar / Math.pow(10, exp);
+      const supMap = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+      const expStr = String(exp).split('').map((c) => supMap[c] || c).join('');
+      return `${mantissa.toFixed(2)} × 10${expStr} M☉`;
+    }
+
+    function formatDistanceScale(rsAU, rsKm) {
+      if (rsAU >= 0.1) {
+        return `${rsAU.toFixed(2)} AU`;
+      }
+      return `${(rsKm / 1e6).toFixed(2)}×10⁶ km`;
+    }
+
+    function formatSpinReadout(a) {
+      if (Math.abs(a) < 0.0015) return { short: '0.000 (Schw)', full: 'Schwarzschild (0.000)' };
+      const sign = a > 0 ? '+' : '';
+      const tag = a > 0 ? 'Pro' : 'Retro';
+      const label = a > 0 ? 'Prograde' : 'Retrograde';
+      return {
+        short: `${sign}${a.toFixed(3)} (${tag})`,
+        full: `${label} (${sign}${a.toFixed(3)})`
+      };
+    }
+
+    function formatEffectiveTemp(preset, massSolar, phys) {
+      const presetMass = Math.pow(10, preset.massLog);
+      const presetPhys = computeKerrPhysics(presetMass, preset.spin);
+      const effRatio = Math.max(0.25, phys.efficiency / Math.max(0.01, presetPhys.efficiency));
+      const diskRatio = Math.max(0.1, state.diskIntensity / Math.max(0.1, preset.diskIntensity));
+      let tK = preset.tempBaseK;
+      if (preset.regime === 1) {
+        // Shakura-Sunyaev thin disk: T_eff ~ (M^-1/4) * (eta * M_dot)^1/4
+        tK *= Math.pow(presetMass / massSolar, 0.25) * Math.pow(effRatio * diskRatio, 0.25);
+      } else {
+        // RIAF/ADAF hot electron plasma scales weakly with radiative efficiency & accretion rate
+        tK *= Math.pow(effRatio, 0.22) * Math.pow(diskRatio, 0.12);
+      }
+      const exp = Math.floor(Math.log10(Math.max(1, tK)));
+      const mantissa = tK / Math.pow(10, exp);
+      const supMap = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+      const expStr = String(exp).split('').map((c) => supMap[c] || c).join('');
+      return `~${mantissa.toFixed(1)}×10${expStr} K`;
+    }
+
+    function updateHudOffsets() {
+      const topHud = document.getElementById('top-hud');
+      if (topHud) {
+        const bottomEdge = Math.ceil(topHud.getBoundingClientRect().bottom + 10);
+        document.documentElement.style.setProperty('--hud-panel-top', `${Math.max(70, bottomEdge)}px`);
+      }
+    }
+
+    function updatePresetNote() {
+      const preset = PRESETS[state.presetId] || PRESETS.sgra;
+      document.getElementById('preset-note-text').textContent = preset.note[currentLang];
+    }
+
+    let saveDebounceTimer = null;
+    function schedulePersistState() {
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(() => {
+        SimDB.save('activeState_v3', {
+          ...state,
+          camPos: camera.position.toArray(),
+          camTarget: controls.target.toArray()
+        });
+      }, 250);
+    }
+
+    function syncSimulationFromState() {
+      const massSolar = Math.pow(10, state.massLog);
+      const phys = computeKerrPhysics(massSolar, state.spin);
+      const preset = PRESETS[state.presetId] || PRESETS.sgra;
+      const spinFmt = formatSpinReadout(phys.a);
+
+      // Update Shader Uniforms
+      bhUniforms.uSpin.value = phys.a;
+      bhUniforms.uRPlus.value = phys.rPlus;
+      bhUniforms.uRIsco.value = phys.rIsco;
+      bhUniforms.uDiskIntensity.value = state.diskIntensity;
+      bhUniforms.uJetEnabled.value = state.jetEnabled;
+      bhUniforms.uJetPower.value = state.jetPower;
+      bhUniforms.uRegime.value = preset.regime;
+      bhUniforms.uDopplerFull.value = state.dopplerFull;
+      bhUniforms.uLensing.value = state.lensing;
+      bhUniforms.uTint.value.set(...preset.tint);
+
+      // Update 3D Lines
+      anatomyGroup.visible = state.anatomy;
+      flammGrid.visible = state.flamm;
+      updateAnatomyGeometry(phys);
+
+      // Update HUD Header & Telemetry
+      const massFormatted = formatScientificMass(massSolar);
+      const rsFormatted = formatDistanceScale(phys.rsAU, phys.rsKm);
+
+      document.getElementById('hud-object-name').textContent = preset.name;
+      document.getElementById('hud-regime-badge').textContent = preset.badge;
+      document.getElementById('hud-object-sub').textContent =
+        `${massFormatted} · a* = ${spinFmt.short} · ${preset.dist[currentLang]}`;
+
+      document.getElementById('val-spin-regime').textContent = spinFmt.full;
+      document.getElementById('val-rs').textContent = rsFormatted;
+      document.getElementById('val-rplus').textContent = `${phys.rPlus.toFixed(2)} r₉`;
+      document.getElementById('val-rph').textContent = `${phys.rPhoton.toFixed(2)} r₉`;
+      document.getElementById('val-isco').textContent = `${phys.rIsco.toFixed(2)} r₉`;
+      document.getElementById('val-eff').textContent = `${(phys.efficiency * 100).toFixed(2)}%`;
+      document.getElementById('val-temp').textContent = formatEffectiveTemp(preset, massSolar, phys);
+
+      document.getElementById('m-val-rs').textContent = rsFormatted;
+      document.getElementById('m-val-isco').textContent = `${phys.rPlus.toFixed(2)} / ${phys.rIsco.toFixed(2)}`;
+      document.getElementById('m-val-eff').textContent = `${(phys.efficiency * 100).toFixed(1)}%`;
+
+      // Update Slider Controls, Progress Fill Tracks & Readouts
+      const setSliderVal = (id, val) => {
+        const el = document.getElementById(id);
+        el.value = val;
+        const min = parseFloat(el.min);
+        const max = parseFloat(el.max);
+        const pct = max > min ? ((parseFloat(val) - min) / (max - min)) * 100 : 0;
+        el.style.setProperty('--pct', `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`);
+      };
+
+      setSliderVal('slider-mass', state.massLog);
+      document.getElementById('lbl-mass-val').textContent = massFormatted;
+
+      setSliderVal('slider-spin', state.spin);
+      document.getElementById('lbl-spin-val').textContent = spinFmt.short;
+
+      setSliderVal('slider-disk', state.diskIntensity);
+      document.getElementById('lbl-disk-val').textContent = `${state.diskIntensity.toFixed(2)}×`;
+
+      setSliderVal('slider-jet', state.jetPower);
+      const jetSlider = document.getElementById('slider-jet');
+      jetSlider.classList.toggle('opacity-45', !state.jetEnabled);
+      if (!state.jetEnabled) jetSlider.style.setProperty('--pct', '0%');
+      document.getElementById('lbl-jet-val').textContent = state.jetEnabled
+        ? `${state.jetPower.toFixed(2)}×`
+        : 'OFF';
+
+      setSliderVal('slider-speed', state.timeSpeed);
+      document.getElementById('lbl-speed-val').textContent = `${state.timeSpeed.toFixed(1)}×`;
+
+      document.getElementById('chk-jet').checked = state.jetEnabled;
+      document.getElementById('chk-lensing').checked = state.lensing;
+      document.getElementById('chk-anatomy').checked = state.anatomy;
+      document.getElementById('chk-orbiters').checked = state.orbiters;
+      document.getElementById('chk-flamm').checked = state.flamm;
+      document.getElementById('chk-fpscap').checked = state.fpsCap60;
+
+      // Sync Doppler Mode Segmented Buttons
+      const btnDopCin = document.getElementById('btn-doppler-cinematic');
+      const btnDopFull = document.getElementById('btn-doppler-full');
+      btnDopCin.classList.toggle('bg-[#2997ff]', !state.dopplerFull);
+      btnDopCin.classList.toggle('text-white', !state.dopplerFull);
+      btnDopCin.classList.toggle('text-slate-400', state.dopplerFull);
+
+      btnDopFull.classList.toggle('bg-[#2997ff]', state.dopplerFull);
+      btnDopFull.classList.toggle('text-white', state.dopplerFull);
+      btnDopFull.classList.toggle('text-slate-400', !state.dopplerFull);
+
+      // Sync 4-Angle Camera View Buttons (highlights closest elevation angle)
+      const camElevDeg = Math.abs(Math.atan2(camera.position.y, Math.hypot(camera.position.x, camera.position.z)) * 180 / Math.PI);
+      updateCameraViewButtons(camElevDeg);
+
+      // Highlight Active Preset Button
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        const active = btn.dataset.preset === state.presetId;
+        btn.classList.toggle('bg-[#2997ff]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-300', !active);
+        btn.classList.toggle('hover:bg-white/[0.08]', !active);
+      });
+
+      updatePresetNote();
+      wakeRenderLoop(2);
+      return phys;
+    }
+
+    function applyPreset(presetId, resetDisplay = false) {
+      const p = PRESETS[presetId];
+      if (!p) return;
+      state.presetId = p.id;
+      state.massLog = p.massLog;
+      state.spin = p.spin;
+      state.diskIntensity = p.diskIntensity;
+      state.jetPower = p.jetPower;
+
+      if (resetDisplay) {
+        state.jetEnabled = Boolean(p.defaultJet);
+        state.dopplerFull = p.dopplerFull;
+        state.timeSpeed = 1.0;
+        springRecenterCamera();
+      }
+      syncSimulationFromState();
+      schedulePersistState();
+    }
+
+    // =========================================================================
+    // 9. EVENT LISTENERS (TABS, CONTROLS, SHORTCUTS & IDLE MANAGEMENT)
+    // =========================================================================
+    const tabBtnPhysics = document.getElementById('tab-btn-physics');
+    const tabBtnDisplay = document.getElementById('tab-btn-display');
+    const tabPanelPhysics = document.getElementById('tab-panel-physics');
+    const tabPanelDisplay = document.getElementById('tab-panel-display');
+
+    function setActiveTab(tabName) {
+      const isPhys = tabName === 'physics';
+      tabPanelPhysics.classList.toggle('hidden', !isPhys);
+      tabPanelDisplay.classList.toggle('hidden', isPhys);
+
+      tabBtnPhysics.classList.toggle('bg-[#2997ff]', isPhys);
+      tabBtnPhysics.classList.toggle('text-white', isPhys);
+      tabBtnPhysics.classList.toggle('text-slate-400', !isPhys);
+
+      tabBtnDisplay.classList.toggle('bg-[#2997ff]', !isPhys);
+      tabBtnDisplay.classList.toggle('text-white', !isPhys);
+      tabBtnDisplay.classList.toggle('text-slate-400', isPhys);
+    }
+
+    tabBtnPhysics.addEventListener('click', () => setActiveTab('physics'));
+    tabBtnDisplay.addEventListener('click', () => setActiveTab('display'));
+
+    document.getElementById('btn-play-pause').addEventListener('click', () => {
+      state.paused = !state.paused;
+      wakeRenderLoop(1);
+      schedulePersistState();
+    });
+
+    document.getElementById('btn-recenter').addEventListener('click', () => {
+      springRecenterCamera();
+    });
+
+    // Zoom In / Zoom Out buttons (click + continuous press-and-hold)
+    function bindHoldZoomButton(btnId, factor) {
+      const btn = document.getElementById(btnId);
+      let holdTimer = null;
+      let holdInterval = null;
+      const stopHold = () => {
+        clearTimeout(holdTimer);
+        clearInterval(holdInterval);
+        holdTimer = null;
+        holdInterval = null;
+      };
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        nudgeCameraZoom(factor);
+        holdTimer = setTimeout(() => {
+          holdInterval = setInterval(() => nudgeCameraZoom(factor), 135);
+        }, 280);
+      });
+      btn.addEventListener('pointerup', stopHold);
+      btn.addEventListener('pointerleave', stopHold);
+      btn.addEventListener('pointercancel', stopHold);
+      btn.addEventListener('keydown', (e) => {
+        if (e.code === 'Enter' || e.code === 'Space') {
+          e.preventDefault();
+          nudgeCameraZoom(factor);
+        }
+      });
+    }
+    bindHoldZoomButton('btn-zoom-in', 0.80);
+    bindHoldZoomButton('btn-zoom-out', 1.25);
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset, false));
+    });
+
+    document.getElementById('btn-reset-preset').addEventListener('click', (e) => {
+      e.stopPropagation();
+      applyPreset(state.presetId, true);
+    });
+
+    document.querySelectorAll('.cam-view-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const elev = parseFloat(btn.dataset.elev);
+        if (!Number.isNaN(elev)) {
+          springToElevation(elev);
+        }
+      });
+    });
+
+    document.getElementById('btn-doppler-cinematic').addEventListener('click', () => {
+      state.dopplerFull = false;
+      syncSimulationFromState();
+      schedulePersistState();
+    });
+
+    document.getElementById('btn-doppler-full').addEventListener('click', () => {
+      state.dopplerFull = true;
+      syncSimulationFromState();
+      schedulePersistState();
+    });
+
+    document.getElementById('slider-mass').addEventListener('input', (e) => {
+      state.massLog = parseFloat(e.target.value);
+      syncSimulationFromState();
+      schedulePersistState();
+    });
+
+    document.getElementById('slider-spin').addEventListener('input', (e) => {
+      state.spin = parseFloat(e.target.value);
+      syncSimulationFromState();
+      schedulePersistState();
+    });
+
+    document.getElementById('slider-disk').addEventListener('input', (e) => {
+      state.diskIntensity = parseFloat(e.target.value);
+      syncSimulationFromState();
+      schedulePersistState();
+    });
+
+    document.getElementById('slider-jet').addEventListener('input', (e) => {
+      state.jetPower = parseFloat(e.target.value);
+      if (!state.jetEnabled) state.jetEnabled = true;
+      syncSimulationFromState();
+      schedulePersistState();
+    });
+
+    document.getElementById('slider-speed').addEventListener('input', (e) => {
+      state.timeSpeed = parseFloat(e.target.value);
+      syncSimulationFromState();
+      schedulePersistState();
+    });
+
+    document.getElementById('chk-jet').addEventListener('change', (e) => {
+      state.jetEnabled = e.target.checked;
+      syncSimulationFromState();
+      schedulePersistState();
+    });
+
+    document.getElementById('chk-lensing').addEventListener('change', (e) => {
+      state.lensing = e.target.checked;
+      syncSimulationFromState();
+      schedulePersistState();
+    });
+
+    document.getElementById('chk-anatomy').addEventListener('change', (e) => {
+      state.anatomy = e.target.checked;
+      syncSimulationFromState();
+      schedulePersistState();
+    });
+
+    document.getElementById('chk-orbiters').addEventListener('change', (e) => {
+      state.orbiters = e.target.checked;
+      syncSimulationFromState();
+      schedulePersistState();
+    });
+
+    document.getElementById('chk-flamm').addEventListener('change', (e) => {
+      state.flamm = e.target.checked;
+      syncSimulationFromState();
+      schedulePersistState();
+    });
+
+    document.getElementById('chk-fpscap').addEventListener('change', (e) => {
+      state.fpsCap60 = e.target.checked;
+      wakeRenderLoop(1);
+      schedulePersistState();
+    });
+
+    document.getElementById('btn-ssaa').addEventListener('click', () => {
+      state.ssaa2x = !state.ssaa2x;
+      rebuildAntiAliasingPipeline();
+      wakeRenderLoop(1);
+      schedulePersistState();
+    });
+
+    document.getElementById('btn-lang').addEventListener('click', () => {
+      currentLang = currentLang === 'id' ? 'en' : 'id';
+      try {
+        localStorage.setItem('smbh_lang', currentLang);
+      } catch (_) {}
+      applyTranslations();
+      updateHudOffsets();
+      syncSimulationFromState();
+    });
+
+    // Inspector Panel Open / Collapse
+    const inspectorPanel = document.getElementById('inspector-panel');
+    const sheetChevron = document.getElementById('sheet-chevron');
+    const btnToggleControls = document.getElementById('btn-toggle-controls');
+
+    function setInspectorCollapsed(collapsed) {
+      inspectorPanel.classList.toggle('sheet-collapsed', collapsed);
+      sheetChevron.classList.toggle('rotate-180', collapsed);
+      btnToggleControls.setAttribute('aria-expanded', String(!collapsed));
+      btnToggleControls.classList.toggle('border-[#2997ff]/50', !collapsed);
+      btnToggleControls.classList.toggle('border-white/15', collapsed);
+    }
+
+    function toggleInspectorPanel() {
+      const nextCollapsed = !inspectorPanel.classList.contains('sheet-collapsed');
+      setInspectorCollapsed(nextCollapsed);
+    }
+
+    btnToggleControls.addEventListener('click', toggleInspectorPanel);
+    document.getElementById('sheet-toggle-bar').addEventListener('click', toggleInspectorPanel);
+
+    // Fullscreen Toggle (Shortcut: F)
+    const btnFullscreen = document.getElementById('btn-fullscreen');
+    function updateFullscreenUI() {
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      btnFullscreen.setAttribute('aria-pressed', String(isFs));
+      document.getElementById('icon-fs-enter').classList.toggle('hidden', isFs);
+      document.getElementById('icon-fs-exit').classList.toggle('hidden', !isFs);
+    }
+
+    async function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          const el = document.documentElement;
+          if (el.requestFullscreen) {
+            await el.requestFullscreen();
+          } else if (el.webkitRequestFullscreen) {
+            el.webkitRequestFullscreen();
+          }
+        } else {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        }
+      } catch (_) {}
+      updateFullscreenUI();
+    }
+
+    btnFullscreen.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', updateFullscreenUI);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenUI);
+
+    // Zen Mode (Hide/Show HUD, Shortcut: H)
+    function toggleZenMode() {
+      const hidden = document.body.classList.toggle('hud-hidden');
+      document.getElementById('icon-eye-open').classList.toggle('hidden', hidden);
+      document.getElementById('icon-eye-closed').classList.toggle('hidden', !hidden);
+    }
+    document.getElementById('btn-zen').addEventListener('click', toggleZenMode);
+
+    // Scientific References Modal
+    const refsModal = document.getElementById('refs-modal');
+    function closeRefsModal() {
+      refsModal.classList.add('hidden');
+      refsModal.classList.remove('flex');
+    }
+    document.getElementById('btn-refs').addEventListener('click', () => {
+      refsModal.classList.remove('hidden');
+      refsModal.classList.add('flex');
+    });
+    document.getElementById('btn-close-refs').addEventListener('click', closeRefsModal);
+    refsModal.addEventListener('click', (e) => {
+      if (e.target === refsModal) {
+        closeRefsModal();
+      }
+    });
+
+    // Global Keyboard Shortcuts (Space, F, C, H, R, J, 1-5, Esc)
+    const PRESET_ORDER = ['sgra', 'cena', 'm87', 'ton618', 'phxa'];
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (tag === 'TEXTAREA' || (tag === 'INPUT' && document.activeElement.type === 'text')) return;
+
+      if (e.code === 'Escape') {
+        if (!refsModal.classList.contains('hidden')) {
+          closeRefsModal();
+        }
+        return;
+      }
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        state.paused = !state.paused;
+        wakeRenderLoop(1);
+        schedulePersistState();
+        return;
+      }
+
+      switch (e.code) {
+        case 'KeyF':
+          e.preventDefault();
+          toggleFullscreen();
+          break;
+        case 'KeyC':
+          e.preventDefault();
+          toggleInspectorPanel();
+          break;
+        case 'KeyH':
+          e.preventDefault();
+          toggleZenMode();
+          break;
+        case 'KeyR': {
+          e.preventDefault();
+          springRecenterCamera();
+          break;
+        }
+        case 'Equal':
+        case 'NumpadAdd':
+          e.preventDefault();
+          nudgeCameraZoom(0.80);
+          break;
+        case 'Minus':
+        case 'NumpadSubtract':
+          e.preventDefault();
+          nudgeCameraZoom(1.25);
+          break;
+        case 'KeyJ':
+          e.preventDefault();
+          state.jetEnabled = !state.jetEnabled;
+          syncSimulationFromState();
+          schedulePersistState();
+          break;
+        case 'Digit1':
+        case 'Digit2':
+        case 'Digit3':
+        case 'Digit4':
+        case 'Digit5': {
+          const idx = parseInt(e.code.slice(5), 10) - 1;
+          if (PRESET_ORDER[idx]) {
+            e.preventDefault();
+            applyPreset(PRESET_ORDER[idx], false);
+          }
+          break;
+        }
+        default:
+          break;
+      }
+    });
+
+    // Wake on OrbitControls interaction even while paused; stop completely once damping settles
+    controls.addEventListener('start', () => {
+      camSpring.active = false;
+      cameraMoving = true;
+      wakeRenderLoop(10);
+    });
+    controls.addEventListener('change', () => {
+      if (!isUpdatingControls) {
+        wakeRenderLoop(10);
+      }
+    });
+    controls.addEventListener('end', () => {
+      cameraMoving = false;
+      wakeRenderLoop(10);
+      syncSimulationFromState();
+      schedulePersistState();
+    });
+
+    // Suspend completely when browser tab is hidden; wake on return
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        wakeRenderLoop(1);
+      }
+    });
+
+    // Responsive Resize Handler
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(getTargetPixelRatio());
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      rebuildAntiAliasingPipeline();
+      updateHudOffsets();
+      wakeRenderLoop(1);
+    });
+
+    // =========================================================================
+    // 10. INITIALIZATION (Start after window load)
+    // =========================================================================
+    async function init() {
+      applyTranslations();
+
+      const saved = await SimDB.load('activeState_v3');
+      if (saved && typeof saved === 'object') {
+        if (saved.presetId && PRESETS[saved.presetId]) state.presetId = saved.presetId;
+        if (typeof saved.massLog === 'number') state.massLog = saved.massLog;
+        if (typeof saved.spin === 'number') state.spin = saved.spin;
+        if (typeof saved.diskIntensity === 'number') state.diskIntensity = saved.diskIntensity;
+        if (typeof saved.jetPower === 'number') state.jetPower = saved.jetPower;
+        if (typeof saved.jetEnabled === 'boolean') state.jetEnabled = saved.jetEnabled;
+        if (typeof saved.timeSpeed === 'number') state.timeSpeed = saved.timeSpeed;
+        if (typeof saved.paused === 'boolean') state.paused = saved.paused;
+        if (typeof saved.fpsCap60 === 'boolean') state.fpsCap60 = saved.fpsCap60;
+        if (typeof saved.dopplerFull === 'boolean') state.dopplerFull = saved.dopplerFull;
+        if (typeof saved.lensing === 'boolean') state.lensing = saved.lensing;
+        if (typeof saved.anatomy === 'boolean') state.anatomy = saved.anatomy;
+        if (typeof saved.orbiters === 'boolean') state.orbiters = saved.orbiters;
+        if (typeof saved.flamm === 'boolean') state.flamm = saved.flamm;
+        if (typeof saved.ssaa2x === 'boolean') state.ssaa2x = saved.ssaa2x;
+
+        if (Array.isArray(saved.camPos) && saved.camPos.length === 3) {
+          camera.position.fromArray(saved.camPos);
+        }
+        if (Array.isArray(saved.camTarget) && saved.camTarget.length === 3) {
+          controls.target.fromArray(saved.camTarget);
+        }
+      }
+
+      if (!isTrueDesktop || window.innerWidth < 1024) {
+        setInspectorCollapsed(true);
+      } else {
+        setInspectorCollapsed(false);
+      }
+
+      updateHudOffsets();
+      rebuildAntiAliasingPipeline();
+
+      // Yield a frame so the glass startup loader paints before parallel/async shader compile
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      if (typeof renderer.compileAsync === 'function') {
+        try {
+          await renderer.compileAsync(scene, camera);
+        } catch (_) {}
+      }
+
+      isInitialized = true;
+      syncSimulationFromState();
+    }
+
+    if (document.readyState === 'complete') {
+      init();
+    } else {
+      window.addEventListener('load', init, { once: true });
+    }
+  </script>
+</body>
+</html>
