@@ -9,14 +9,14 @@
 
 ![Sagittarius A* 3D Relativistic Simulation Preview](./sgr-a.png)
 
-An interactive, zero-build single-file HTML/WebGL2 simulator for exploring rotating Kerr supermassive black holes in real time. The engine pairs a custom GLSL ES 3.00 null-geodesic raymarcher with live relativistic metric telemetry, 3D spacetime geometry overlays, and five observationally grounded astrophysical presets.
+An interactive, zero-build single-file HTML/WebGL2 simulator for exploring rotating Kerr supermassive black holes in real time. The engine pairs a custom GLSL ES 3.00 null-geodesic raymarcher with live relativistic metric telemetry, 3D spacetime geometry overlays, and six presets (five observationally grounded astrophysical SMBHs plus the cinematic Gargantua profile).
 
 > 🌐 **Live Demo (GitHub Pages):**  
 > 🚀 **[Launch Simulator Live](https://kenzohikari.github.io/smbh-3d-relativistic-simulator/)** *(runs directly in any WebGL2-capable browser with no installation required)*
 
 ---
 
-## 🌌 Astrophysical Presets
+## 🌌 Astrophysical & Cinematic Presets
 
 | Key | Object | Mass (`M☉`) | Default Spin (`a*`) | Accretion Regime / Profile | Distance |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -25,8 +25,9 @@ An interactive, zero-build single-file HTML/WebGL2 simulator for exploring rotat
 | `3` | **M87\* (Pōwehi)** | `6.5 × 10⁹` (`log10 = 9.813`) | `+0.90` | RIAF / MAD + Jet | `54.8 Mly` |
 | `4` | **TON 618** | `4.07 × 10¹⁰` (`log10 = 10.610`) | `+0.95` | Quasar Thin Disk (Blue-White UV/Optical) | `10.4 Gly (z=2.22)` |
 | `5` | **Phoenix A\*** | `2.0 × 10¹⁰` (`log10 = 10.301`) | `+0.85` | UMBH / RIAF + Jet | `5.8 Gly (z=0.60)` |
+| `6` | **Gargantua** *(Interstellar)* | `1.0 × 10⁸` (`log10 = 8.000`) | `+0.998` | Fictional DNGR Cinematic (`22°` Tilt) | `~10 Gly (Fictional)` |
 
-*Note: Polar relativistic jets default to `OFF` across all five presets so the lensed accretion flow and photon ring remain unobstructed on first load. Switching presets updates physical parameters while preserving your current camera angle and display toggles; press `Reset` to restore a preset's default framing and display settings.*
+*Note: Polar relativistic jets default to `OFF` across all six presets so the lensed accretion flow and photon ring remain unobstructed on first load. Switching presets updates physical parameters while preserving your current camera angle and display toggles; press `Reset` to restore a preset's default framing, tilt, and display settings.*
 
 ---
 
@@ -38,9 +39,9 @@ An interactive, zero-build single-file HTML/WebGL2 simulator for exploring rotat
 
 ### 🔦 Custom GLSL ES 3.00 Relativistic Raymarching
 - **Affine-Parameter Verlet Geodesic Integrator:** Traces photon paths around the origin with moderate Kerr D-shape shadow coupling (`0.42 * uSpin * spinAlign`) aligned consistently with the 3D jet axis and metric contours.
-- **Continuous Accretion Disk & Photon Sub-Ring:** Resolves equatorial `y = 0` disk intersections at sub-step precision with continuous logarithmic spiral filaments, smooth outer radial tapering, and a tight photon sub-ring (`rCrit * 1.008`) properly occluded by the foreground disk.
+- **Winding-Free Accretion Disk & Photon Sub-Ring:** Resolves equatorial `y = 0` disk intersections at sub-step precision using winding-free dual-band orbital filaments (staying clean and crisp even at `2.0×-3.0×` simulation speed), smooth outer radial tapering, and a softened inner photon sub-ring (`rCrit * 1.008`) properly occluded by the foreground disk.
 - **Doppler Beaming & Polar Jets:** Switch between **Symmetric (DNGR)** and **Relativistic `g³·⁵`** Doppler brightness profiles, and toggle optional collimated polar relativistic jets with an adjustable power fader.
-- **Cube-Face UV Lensed Starfield:** Renders a gravitationally lensed background starfield and galactic dust band using cube-face UV coordinates to eliminate voxel artifacts.
+- **Cube-Face UV Lensed Starfield:** Renders a three-layer pinpoint starfield and galactic dust band using cube-face UV coordinates to eliminate voxel artifacts.
 
 ### 🧭 3D Metric Overlays & Spacetime Geometry
 - **Horizon & Critical Orbit Contours:** Toggleable 3D line overlays showing the event horizon, photon sphere, and ISCO boundaries directly around the raymarched shadow.
@@ -48,13 +49,14 @@ An interactive, zero-build single-file HTML/WebGL2 simulator for exploring rotat
 - **Flamm's Paraboloid:** Toggleable 3D wireframe spatial slice illustrating equatorial spatial curvature for `r >= R_s` at constant coordinate time.
 
 ### ⚡ WebGL2 Pipeline, Anti-Aliasing & Power Management
-- **Adaptive Silhouette Anti-Aliasing:** Runs a single call-site 5-sample RGSS loop with Karis perceptual tone-space averaging on high-gradient shadow edges and photon rings, keeping silhouettes smooth even when full-screen SSAA is turned off.
-- **On-Demand Post-Processing Pipeline:** Supports lazy-instantiated `SSAARenderPass` (`SSAA 2x`), `SMAAPass`, and `UnrealBloomPass` inside `EffectComposer`, with full GPU target disposal when switching modes.
+- **Photon-Shell-Aware 5-Sample RGSS:** Runs a single call-site 5-sample rotated-grid supersampling loop with Karis perceptual tone-space averaging across the full critical photon shell (`-0.998` through `+0.998`), keeping thin inner rings smooth on both desktop and mobile screens.
+- **Adaptive AA & Mobile Desktop-Site Optimization:** Supports lazy-instantiated `SSAARenderPass` (`SSAA 2x`), `SMAAPass`, and half-resolution `UnrealBloomPass` inside `EffectComposer`. Automatically switches to `SMAAPass` on Firefox and Mobile Desktop-Site viewports (across all browsers) while enforcing a mobile pixel-budget cap in `getTargetPixelRatio()` to keep frame rates smooth.
 - **Async Compilation & Idle Sleep:** Compiles shaders asynchronously via `renderer.compileAsync` behind a startup loader overlay, offers a `60 FPS` power-saver cap, and drops to `0 FPS` idle sleep whenever the simulation is paused or the browser tab is hidden.
 
-### 🎛️ Camera Controls, Bilingual HUD & Persistence
-- **Quick View Angles & Spring Physics:** Includes four preset elevations (**Equator 3.8°**, **EHT 17°**, **Oblique 45°**, **Polar 85°**), click-and-hold **Zoom In / Zoom Out** buttons, and spring-bounce camera recentering (`R`).
-- **Smoked-Obsidian Glass HUD:** Features custom fader sliders with active fill tracks, a collapsible inspector panel that adapts into a mobile bottom sheet below `1024 px`, and a distraction-free Zen Mode (`H`).
+### 🎛️ Camera Controls, Video Recorder, HUD & Persistence
+- **Camera Dock & 3-Way Cinematic Tilt (`T`):** Includes four quick elevation angles (**Equator 3.8°**, **EHT 17°**, **Oblique 45°**, **Polar 85°**), hold-to-zoom **Zoom In / Zoom Out** buttons, spring-bounce recentering (`R`), a 3-state **22° Camera Tilt** cycle (`0°` / `+22°` Right / `-22°` Left), an expandable mobile Speed Dial FAB, and responsive portrait FOV scaling.
+- **Built-In Canvas Video Recorder (`REC`):** Uses hardware-friendly WebCodecs (`VideoEncoder` + `VideoFrame`) with lazy-loaded `mp4-muxer` (`fastStart: 'in-memory'`) and automatic `MediaRecorder` fallback to export clean MP4 recordings in **Full Screen**, **16:9 (`1920×1080`)**, or **9:16 (`1080×1920`)** at `30` or `60 FPS`, complete with local `YYYYMMDD-HHMMSS` timestamped filenames and live crop guides.
+- **Liquid Glass Pill HUD & Ergonomic Sliders:** Features custom SVG header emblems tailored to each SMBH preset, a collapsible inspector panel that adapts into a mobile bottom sheet below `1024 px` (with portrait desktop-site sizing), distraction-free Zen Mode (`H`), magnetic snap detents (`0.000` Spin and `1.0×` rates), `−` / `+` fine-step buttons, clickable spin ticks, and double-tap/double-click single-slider reset.
 - **Bilingual Support & Local Persistence:** Instant **EN / ID** language switching stored synchronously in `localStorage`, paired with automatic simulation state persistence in IndexedDB (`SMBH_RelativisticLab_DB`).
 
 ---
@@ -67,10 +69,11 @@ An interactive, zero-build single-file HTML/WebGL2 simulator for exploring rotat
 | `F` | Toggle Fullscreen viewport |
 | `C` | Toggle Simulation Controls panel |
 | `H` | Toggle Zen Mode (hide / show HUD overlays) |
+| `T` | Cycle cinematic camera tilt (`0°` / `+22°` Right / `-22°` Left) |
 | `R` | Recenter camera with spring-bounce animation |
 | `+` / `-` | Zoom In / Zoom Out |
 | `J` | Toggle Polar Relativistic Jet |
-| `1` - `5` | Switch SMBH preset (`Sgr A*`, `Cen A`, `M87*`, `TON 618`, `Phoenix A*`) |
+| `1` - `6` | Switch SMBH preset (`Sgr A*`, `Cen A`, `M87*`, `TON 618`, `Phoenix A*`, `Gargantua`) |
 
 ---
 
@@ -91,11 +94,12 @@ Because the app loads **Three.js `0.169.0`** via ES Module `importmap` (`esm.sh`
 
 ## 🛠️ Tech Stack & References
 
-- **Rendering:** WebGL2, Three.js (`v0.169.0`), `EffectComposer`, `RenderPass`, `SSAARenderPass`, `SMAAPass`, `UnrealBloomPass`, `OutputPass`, custom GLSL ES 3.00 shaders.
-- **UI & Storage:** Tailwind CSS CDN, smoked-obsidian glass styling, `localStorage` (`smbh_lang`), and IndexedDB (`SMBH_RelativisticLab_DB`).
+- **Rendering & Video:** WebGL2, Three.js (`v0.169.0`), `EffectComposer`, `RenderPass`, `SSAARenderPass`, `SMAAPass`, `UnrealBloomPass`, `OutputPass`, custom GLSL ES 3.00 shaders, WebCodecs (`VideoEncoder`), and `mp4-muxer` (`v5.1.3`).
+- **UI & Storage:** Tailwind CSS CDN, smoked-obsidian liquid glass styling, `localStorage` (`smbh_lang`), and IndexedDB (`SMBH_RelativisticLab_DB`).
 - **Scientific References:**
   - Bardeen, J. M., Press, W. H., & Teukolsky, S. A. (1972): Kerr ISCO & circular orbit equations.
   - Novikov, I. D., & Thorne, K. S. (1973): Radiative accretion efficiency `eta(a*)`.
+  - James, O., von Tunzelmann, E., Franklin, P., & Thorne, K. S. (2015): Double Negative Gravitational Renderer (DNGR) for *Interstellar*'s Gargantua.
   - Event Horizon Telescope Collaboration (2019, 2021, 2022, 2024): `M87*`, `Centaurus A`, and `Sagittarius A*` observational parameters.
   - GRAVITY Collaboration (2023): `Sagittarius A*` mass (`4.297 × 10⁶ M☉`).
   - Ge, X. et al. (2019), Brockamp, M. et al. (2016), & King, A. (2016): `TON 618` and `Phoenix A*` mass estimates and thin-disk fragmentation limits.
