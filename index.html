@@ -75,10 +75,13 @@
     }
   </script>
 
+  <!-- ===== BAGIAN: STYLE CSS ===== -->
   <style>
     :root {
-      --azure: #2997ff;
-      --azure-deep: #0071e3;
+      --ice: #f1f5f9;
+      --ice-rgb: 241, 245, 249;
+      --glass-bg-base: rgba(3, 4, 7, 0.56);
+      --glass-bg-deep: rgba(2, 2, 4, 0.72);
       --spring-ease: cubic-bezier(0.34, 1.48, 0.64, 1);
       --smooth-ease: cubic-bezier(0.22, 1, 0.36, 1);
       --safe-top: env(safe-area-inset-top, 0px);
@@ -98,7 +101,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #02040a;
+      background-color: #03050a;
       color: #f1f5f9;
       user-select: none;
       -webkit-user-select: none;
@@ -114,25 +117,35 @@
       z-index: 0;
     }
 
-    /* Precision Observatory Smoked-Obsidian Glass */
+    /* Clear Obsidian Crystal Glass (pitch black + clear, matches Solar System project) */
     .ios-glass {
-      background: linear-gradient(180deg, rgba(16, 20, 30, 0.80) 0%, rgba(9, 12, 19, 0.86) 100%);
-      backdrop-filter: blur(20px) saturate(140%);
-      -webkit-backdrop-filter: blur(20px) saturate(140%);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      background:
+        radial-gradient(120% 85% at 50% 0%, rgba(255, 255, 255, 0.025) 0%, transparent 56%),
+        linear-gradient(168deg, var(--glass-bg-base) 0%, var(--glass-bg-deep) 100%);
+      background-clip: padding-box;
+      backdrop-filter: blur(18px) saturate(185%);
+      -webkit-backdrop-filter: blur(18px) saturate(185%);
+      border: none;
       box-shadow:
-        0 16px 40px rgba(0, 0, 0, 0.56),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.14),
+        0 14px 24px -15px rgba(0, 0, 0, 0.76);
     }
 
     .ios-glass-subtle {
-      background: rgba(15, 19, 29, 0.72);
-      backdrop-filter: blur(16px) saturate(135%);
-      -webkit-backdrop-filter: blur(16px) saturate(135%);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: linear-gradient(168deg, rgba(8, 10, 15, 0.58) 0%, rgba(2, 3, 5, 0.74) 100%);
+      background-clip: padding-box;
+      backdrop-filter: blur(16px) saturate(185%);
+      -webkit-backdrop-filter: blur(16px) saturate(185%);
+      border: none;
       box-shadow:
-        0 6px 20px rgba(0, 0, 0, 0.36),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.14),
+        0 10px 16px -12px rgba(0, 0, 0, 0.72);
+    }
+
+    #top-hud, #inspector-panel, #preset-dock, #camera-dock, #telemetry-strip, #rec-popover, #cam-angles-popover {
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
     }
 
     /* Tactile Spring Bounce Controls */
@@ -141,15 +154,23 @@
       transition: transform 0.32s var(--spring-ease), background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.2s ease;
     }
     .spring-btn:focus-visible {
-      box-shadow: 0 0 0 2px rgba(41, 151, 255, 0.65);
+      box-shadow: 0 0 0 2px rgba(241, 245, 249, 0.65);
     }
     .spring-btn:active {
       transform: scale(0.92);
     }
+    /* Pure Colorless Frosted Crystal-White active highlight */
+    .accent-on {
+      background: linear-gradient(168deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.12) 100%) !important;
+      background-clip: padding-box !important;
+      color: #ffffff !important;
+      border-color: rgba(255, 255, 255, 0.46) !important;
+    }
     .ios-pill-active {
       box-shadow:
-        0 2px 12px rgba(41, 151, 255, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        inset 0 0 0 1px rgba(255, 255, 255, 0.46),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
+        0 2px 14px rgba(255, 255, 255, 0.14);
     }
 
     /* Compositor-safe iOS Toggle Switch (avoids Blink ::after transform clipping inside backdrop-filter) */
@@ -172,15 +193,17 @@
       border-radius: 9999px;
       background: #ffffff;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-      transition: left 0.22s var(--spring-ease);
+      transition: left 0.22s var(--spring-ease), background-color 0.2s ease;
       z-index: 2;
       pointer-events: none;
     }
     input[type="checkbox"]:checked + .ios-switch {
-      background: #2997ff;
+      background: rgba(241, 245, 249, 0.90);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
     }
     input[type="checkbox"]:checked + .ios-switch .ios-switch-knob {
       left: 18px;
+      background: #090c12;
     }
 
     /* Precision Lab Fader Slider with Dynamic Fill Track & Touch Ergonomics */
@@ -203,8 +226,8 @@
       border-radius: 999px;
       background: linear-gradient(
         to right,
-        #2997ff 0%,
-        #2997ff var(--pct, 50%),
+        rgba(241, 245, 249, 0.88) 0%,
+        rgba(241, 245, 249, 0.88) var(--pct, 50%),
         rgba(255, 255, 255, 0.14) var(--pct, 50%),
         rgba(255, 255, 255, 0.14) 100%
       );
@@ -222,7 +245,7 @@
       margin-top: -6px;
       border-radius: 50%;
       background: #f8fafc;
-      border: 2px solid #2997ff;
+      border: 2px solid #0b0e14;
       box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
       transition: transform 0.22s var(--spring-ease), box-shadow 0.2s ease;
     }
@@ -231,7 +254,7 @@
     }
     input[type="range"].ios-slider:active::-webkit-slider-thumb {
       transform: scale(1.22);
-      box-shadow: 0 0 0 6px rgba(41, 151, 255, 0.24);
+      box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.20);
     }
 
     input[type="range"].ios-slider::-moz-range-track {
@@ -240,8 +263,8 @@
       border-radius: 999px;
       background: linear-gradient(
         to right,
-        #2997ff 0%,
-        #2997ff var(--pct, 50%),
+        rgba(241, 245, 249, 0.88) 0%,
+        rgba(241, 245, 249, 0.88) var(--pct, 50%),
         rgba(255, 255, 255, 0.14) var(--pct, 50%),
         rgba(255, 255, 255, 0.14) 100%
       );
@@ -251,7 +274,7 @@
       height: 16px;
       border-radius: 50%;
       background: #f8fafc;
-      border: 2px solid #2997ff;
+      border: 2px solid #0b0e14;
       box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
       transition: transform 0.22s var(--spring-ease);
     }
@@ -282,8 +305,8 @@
     }
     .slider-step-btn:active {
       transform: scale(0.92);
-      background: rgba(41, 151, 255, 0.25);
-      border-color: rgba(41, 151, 255, 0.55);
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.50);
       color: #ffffff;
     }
 
@@ -376,8 +399,51 @@
       transform: translateY(16px) scale(0.98);
     }
 
-    #camera-dock,
+    #rec-popover,
     #cam-angles-popover {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform 0.36s var(--spring-ease), opacity 0.2s ease, visibility 0.2s ease;
+    }
+    #rec-popover {
+      transform-origin: top right;
+      transform: translateY(-8px) scale(0.95);
+    }
+    #cam-angles-popover {
+      transform-origin: bottom right;
+      transform: translateY(10px) scale(0.94);
+    }
+    #rec-popover.is-open,
+    #cam-angles-popover.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    #refs-modal {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
+    }
+    #refs-modal.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    #refs-modal > .refs-dialog {
+      opacity: 0;
+      transform: scale(0.94) translateY(14px);
+      transition: transform 0.38s var(--spring-ease), opacity 0.22s ease;
+    }
+    #refs-modal.is-open > .refs-dialog {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    #camera-dock {
       transition: transform 0.38s var(--spring-ease), opacity 0.22s ease;
     }
 
@@ -523,6 +589,7 @@
     }
   </style>
 </head>
+<!-- ===== BAGIAN: STRUKTUR HTML & HUD ===== -->
 <body>
   <canvas id="gl-canvas"></canvas>
 
@@ -531,8 +598,8 @@
     id="startup-loader"
     class="fixed inset-0 z-40 flex items-center justify-center pointer-events-none transition-opacity duration-300"
   >
-    <div class="ios-glass rounded-full px-5 py-3 flex items-center gap-3 border border-azure-400/35">
-      <span class="w-4 h-4 rounded-full border-2 border-azure-400 border-t-transparent animate-spin shrink-0"></span>
+    <div class="ios-glass rounded-full px-5 py-3 flex items-center gap-3 border border-white/20">
+      <span class="w-4 h-4 rounded-full border-2 border-slate-200 border-t-transparent animate-spin shrink-0"></span>
       <span class="text-xs font-semibold tracking-wide text-slate-100" data-i18n="loadingShaders">
         Menyiapkan Shader WebGL2…
       </span>
@@ -555,7 +622,7 @@
         class="ios-glass spring-btn hover:bg-white/10 rounded-full w-[42px] h-[42px] sm:w-auto sm:h-auto sm:px-3 lg:px-4 sm:py-2 text-xs font-medium flex items-center justify-center gap-2 text-slate-100 border border-white/15 shrink-0"
         title="Show / Hide Controls (C)"
       >
-        <svg class="w-4 h-4 text-[#2997ff] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <svg class="w-4 h-4 text-slate-100 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
         </svg>
         <span class="hidden sm:inline" data-i18n="btnControls">Kontrol</span>
@@ -588,7 +655,7 @@
         class="ios-glass-subtle spring-btn hover:bg-white/10 rounded-full px-2.5 sm:px-2.5 lg:px-3.5 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[42px] text-xs font-mono font-medium flex items-center gap-1.5 sm:gap-2 text-slate-200 border border-white/10"
         title="Toggle SSAA 2x Supersampling (Disables MSAA when active)"
       >
-        <span id="ssaa-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 transition-colors"></span>
+        <span id="ssaa-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400 transition-colors"></span>
         <span id="aa-mode-text" class="hidden sm:inline">MSAA 4x</span>
         <span id="ssaa-pill-tag" class="text-[10px] font-sans font-semibold px-2 py-0.5 rounded-full bg-white/[0.08] text-slate-300">SSAA 2x</span>
       </button>
@@ -620,10 +687,12 @@
       <button
         id="btn-refs"
         type="button"
+        aria-expanded="false"
+        aria-controls="refs-modal"
         class="ios-glass-subtle spring-btn hover:bg-white/10 rounded-full w-[38px] h-[38px] sm:w-auto sm:h-auto sm:px-2.5 lg:px-3.5 sm:py-2 sm:min-h-[42px] text-xs font-medium text-slate-200 flex items-center justify-center gap-1.5 border border-white/10"
         title="Science & Shortcuts"
       >
-        <svg class="w-4 h-4 text-[#2997ff]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <svg class="w-4 h-4 text-slate-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
         </svg>
         <span class="hidden sm:inline" data-i18n="btnRefs">Sains</span>
@@ -682,7 +751,7 @@
   <!-- CANVAS RECORDER POPOVER -->
   <div
     id="rec-popover"
-    class="fixed z-40 hidden ios-glass rounded-3xl p-3.5 w-[min(300px,calc(100vw-24px))] right-3 sm:right-4 border border-white/15 space-y-3"
+    class="fixed z-40 ios-glass rounded-3xl p-3.5 w-[min(300px,calc(100vw-24px))] right-3 sm:right-4 border border-white/15 space-y-3"
     style="top: var(--hud-panel-top, calc(max(14px, var(--safe-top)) + 62px));"
     role="dialog"
     aria-label="Canvas Video Recorder"
@@ -873,7 +942,7 @@
         <button
           id="tab-btn-physics"
           type="button"
-          class="spring-btn py-1.5 rounded-full text-xs font-semibold bg-[#2997ff] text-white ios-pill-active transition-all"
+          class="spring-btn py-1.5 rounded-full text-xs font-semibold accent-on text-white ios-pill-active transition-all"
           data-i18n="tabPhysics"
         >
           Fisika & Metrik
@@ -980,7 +1049,7 @@
         </div>
 
         <!-- Active Preset Scientific Note -->
-        <div class="border-l-2 border-[#2997ff]/70 bg-white/[0.03] rounded-r-xl pl-3 pr-2.5 py-2 text-[11px] leading-relaxed text-slate-300">
+        <div class="border-l-2 border-white/40 bg-white/[0.03] rounded-r-xl pl-3 pr-2.5 py-2 text-[11px] leading-relaxed text-slate-300">
           <span class="font-semibold text-slate-200 block mb-0.5" data-i18n="lblAstroNote">Catatan Astrofisika:</span>
           <span id="preset-note-text">...</span>
         </div>
@@ -997,10 +1066,10 @@
             <button
               id="btn-doppler-cinematic"
               type="button"
-              class="spring-btn py-1.5 px-2.5 rounded-full text-[11px] font-semibold bg-[#2997ff] text-white ios-pill-active transition-all min-h-[32px]"
+              class="spring-btn py-1.5 px-2.5 rounded-full text-[11px] font-semibold accent-on text-white ios-pill-active transition-all min-h-[32px]"
               data-i18n="dopplerCinematic"
             >
-              Simetris (DNGR)
+              Sinematik (DNGR)
             </button>
             <button
               id="btn-doppler-full"
@@ -1070,14 +1139,14 @@
         class="spring-btn px-3 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px] min-w-[38px] flex items-center justify-center gap-1.5 bg-white/[0.07] hover:bg-white/[0.14] text-white shrink-0"
         title="Play / Pause (Space)"
       >
-        <svg id="icon-pause" class="w-3.5 h-3.5 text-[#2997ff]" fill="currentColor" viewBox="0 0 24 24">
+        <svg id="icon-pause" class="w-3.5 h-3.5 text-slate-100" fill="currentColor" viewBox="0 0 24 24">
           <rect x="6" y="5" width="4" height="14" rx="1" />
           <rect x="14" y="5" width="4" height="14" rx="1" />
         </svg>
-        <svg id="icon-play" class="w-3.5 h-3.5 text-emerald-400 hidden" fill="currentColor" viewBox="0 0 24 24">
+        <svg id="icon-play" class="w-3.5 h-3.5 text-slate-100 hidden" fill="currentColor" viewBox="0 0 24 24">
           <path d="M8 5.14v13.72a1 1 0 001.52.85l11-6.86a1 1 0 000-1.7l-11-6.86A1 1 0 008 5.14z" />
         </svg>
-        <span id="idle-badge" class="hidden text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+        <span id="idle-badge" class="hidden text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-white/[0.14] text-slate-100 border border-white/25">
           IDLE
         </span>
       </button>
@@ -1179,7 +1248,7 @@
       class="ios-glass spring-btn rounded-full w-[46px] h-[46px] items-center justify-center text-slate-200 hover:text-white border border-white/15"
       title="Camera Controls"
     >
-      <svg id="icon-cam-fab-open" class="w-4 h-4 text-[#2997ff]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+      <svg id="icon-cam-fab-open" class="w-4 h-4 text-slate-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
         <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
       </svg>
       <svg id="icon-cam-fab-close" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -1191,7 +1260,7 @@
   <!-- CAMERA VIEW ANGLES POPOVER -->
   <div
     id="cam-angles-popover"
-    class="hidden ios-glass rounded-3xl p-2.5 w-44 border border-white/15 space-y-1.5"
+    class="ios-glass rounded-3xl p-2.5 w-44 border border-white/15 space-y-1.5"
     role="dialog"
     aria-label="Camera View Angles"
   >
@@ -1205,7 +1274,7 @@
         id="btn-cam-equator"
         type="button"
         data-elev="3.8"
-        class="cam-view-btn spring-btn py-1.5 px-3 rounded-full text-xs font-semibold bg-[#2997ff] text-white ios-pill-active transition-all text-left"
+        class="cam-view-btn spring-btn py-1.5 px-3 rounded-full text-xs font-semibold accent-on text-white ios-pill-active transition-all text-left"
         data-i18n="camEquator"
       >
         Ekuator 3.8°
@@ -1243,11 +1312,11 @@
   <!-- SCIENTIFIC REFERENCE & SHORTCUTS MODAL -->
   <div
     id="refs-modal"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-md"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md"
     role="dialog"
     aria-modal="true"
   >
-    <div class="ios-glass rounded-3xl max-w-2xl w-full max-h-[84vh] flex flex-col overflow-hidden border border-white/15">
+    <div class="refs-dialog ios-glass rounded-3xl max-w-2xl w-full max-h-[84vh] flex flex-col overflow-hidden border border-white/15">
       <div class="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]">
         <h2 class="text-base font-bold text-white" data-i18n="modalTitle">
           Referensi Ilmiah, Persamaan Metrik & Batasan Model
@@ -1269,6 +1338,7 @@
   </div>
 
   <!-- MAIN WEBGL2 + THREE.JS MODULE -->
+  <!-- ===== BAGIAN: SCRIPT MODULE UTAMA ===== -->
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -1279,6 +1349,7 @@
     import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
     import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
+    // ===== BAGIAN: I18N BILINGUAL SYSTEM =====
     // =========================================================================
     // 1. I18N BILINGUAL SYSTEM (Persisted synchronously in localStorage)
     // =========================================================================
@@ -1309,7 +1380,7 @@
         camPolar: 'Kutub 85°',
         camTilt: 'Miring 22° (Interstellar)',
         secDoppler: 'Distribusi Kecerahan Doppler',
-        dopplerCinematic: 'Simetris (DNGR)',
+        dopplerCinematic: 'Sinematik (DNGR)',
         dopplerFull: 'Relativistik g³·⁵',
         togJet: 'Jet Relativistik Kutub',
         togLensing: 'Pelensaan Gravitasi (Geodesik)',
@@ -1354,11 +1425,12 @@
                 <li><strong>Phoenix A* (~2,0 × 10¹⁰ M☉):</strong> Estimasi moderat; batas atas kalorimetri ~10¹¹ M☉ (Brockamp et al. 2016) melampaui batas fragmentasi piringan tipis King (2016).</li>
                 <li><strong>Gargantua (1,0 × 10⁸ M☉ · Fiksi):</strong> Lubang hitam fiksi dari film <em>Interstellar</em> (2014) berbasis perhitungan fisika Kip Thorne &amp; paper DNGR (James et al. 2015), spin ekstrem a* = +0,998 dan piringan anemik ~4.500 K.</li>
               </ul>
+              <p class="mt-2 text-[11px] text-slate-400">Catatan: Nilai default spin (a*) untuk 5 SMBH observasional adalah parameter model representatif karena spin lubang hitam nyata belum terukur pasti hingga ketelitian desimal.</p>
             </div>
 
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
-              <h3 class="text-slate-100 font-semibold text-sm mb-1.5">3. Metodologi Render WebGL2 & Anti-Aliasing Siluet</h3>
-              <p>Geodesik foton diintegrasikan dengan metode Verlet adaptif, interpolasi sub-langkah pada horizon, serta <strong>Adaptive Silhouette 5-Sample RGSS + Karis Perceptual Tone-Space Averaging</strong> yang hanya aktif di ~3% piksel tepi bayangan & cincin foton—menghilangkan gerigi HDR bahkan saat SSAA 2x mati. <em>Paraboloid Flamm</em> menampilkan irisan spasial ekuator pada waktu konstan (<em>r ≥ Rₛ</em>).</p>
+              <h3 class="text-slate-100 font-semibold text-sm mb-1.5">3. Metodologi Render WebGL2 &amp; Batasan Model</h3>
+              <p>Telemetri metrik (r₊, rₚₕ, rᵢₛcₒ, η) dihitung secara analitis eksak dari persamaan Kerr. Untuk menjaga 60 FPS di browser, raymarcher GPU mengintegrasikan geodesik menggunakan aproksimasi potensial efektif dengan kopling D-shape spin (0,42·a*·spinAlign), interpolasi sub-langkah pada horizon, serta <strong>Adaptive Silhouette 5-Sample RGSS + Karis Perceptual Tone-Space Averaging</strong> yang aktif adaptif di tepi bayangan, cincin foton, &amp; gradien terang. <em>Paraboloid Flamm</em> menampilkan irisan spasial ekuator Schwarzschild statis (<em>a* = 0, r ≥ Rₛ</em>).</p>
             </div>
 
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
@@ -1402,7 +1474,7 @@
         camPolar: 'Polar 85°',
         camTilt: 'Tilt 22° (Interstellar)',
         secDoppler: 'Doppler Brightness Profile',
-        dopplerCinematic: 'Symmetric (DNGR)',
+        dopplerCinematic: 'Cinematic (DNGR)',
         dopplerFull: 'Relativistic g³·⁵',
         togJet: 'Polar Relativistic Jet',
         togLensing: 'Gravitational Lensing (Geodesic)',
@@ -1447,11 +1519,12 @@
                 <li><strong>Phoenix A* (~2.0 × 10¹⁰ M☉):</strong> Moderate estimate; the ~10¹¹ M☉ calorimetric bound (Brockamp et al. 2016) exceeds the King (2016) thin-disk fragmentation limit.</li>
                 <li><strong>Gargantua (1.0 × 10⁸ M☉ · Fictional):</strong> Fictional SMBH from <em>Interstellar</em> (2014) grounded in Kip Thorne &amp; the DNGR paper (James et al. 2015), near-extremal spin a* = +0.998 and a ~4,500 K anemic disk.</li>
               </ul>
+              <p class="mt-2 text-[11px] text-slate-400">Note: Default spins (a*) for the 5 observational SMBHs are representative astrophysical model values, as real SMBH spins remain observationally unconstrained at decimal precision.</p>
             </div>
 
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
-              <h3 class="text-slate-100 font-semibold text-sm mb-1.5">3. WebGL2 Rendering & Silhouette Anti-Aliasing</h3>
-              <p>Null geodesics use adaptive Verlet integration, exact sub-step horizon interpolation, and <strong>Adaptive Silhouette 5-Sample RGSS + Karis Perceptual Tone-Space Averaging</strong> triggered only on ~3% of shadow-rim and photon-ring pixels—delivering smooth edges even with SSAA 2x OFF. <em>Flamm's Paraboloid</em> depicts the constant-time equatorial spatial slice (<em>r ≥ Rₛ</em>).</p>
+              <h3 class="text-slate-100 font-semibold text-sm mb-1.5">3. WebGL2 Rendering &amp; Model Scope</h3>
+              <p>Metric readouts (r₊, rₚₕ, rᵢₛcₒ, η) are computed analytically from exact Kerr equations. To sustain 60 FPS in the browser, the GPU raymarcher integrates photon paths via a spin-coupled effective-potential approximation (0.42·a*·spinAlign D-shape coupling), exact sub-step horizon interpolation, and <strong>Adaptive Silhouette 5-Sample RGSS + Karis Perceptual Tone-Space Averaging</strong> triggered adaptively along shadow rims, photon rings, and steep brightness gradients. <em>Flamm's Paraboloid</em> depicts a static Schwarzschild equatorial spatial slice (<em>a* = 0, r ≥ Rₛ</em>).</p>
             </div>
 
             <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
@@ -1486,6 +1559,7 @@
       if (typeof updateRecUI === 'function') updateRecUI();
     }
 
+    // ===== BAGIAN: INDEXEDDB PERSISTENCE (SimDB) =====
     // =========================================================================
     // 2. INDEXEDDB PERSISTENCE WRAPPER (SimDB)
     // =========================================================================
@@ -1548,6 +1622,7 @@
       }
     };
 
+    // ===== BAGIAN: KERR PHYSICS ENGINE & PRESETS =====
     // =========================================================================
     // 3. AUDITED ASTROPHYSICAL PRESETS & EXACT SIGNED KERR PHYSICS ENGINE
     // =========================================================================
@@ -1568,8 +1643,8 @@
         tint: [1.0, 0.72, 0.36],
         camPos: [0.0, 2.25, 34.0],
         note: {
-          id: 'Pusat Bima Sakti (4,30 × 10⁶ M☉). Rezim RIAF/ADAF tenang (~10⁻⁸ L_Edd) tanpa jet dominan, ditampilkan pada inklinasi ekuator ~3,8° (profil Gargantua).',
-          en: 'Milky Way center (4.30 × 10⁶ M☉). Quiescent RIAF/ADAF flow (~10⁻⁸ L_Edd) without a dominant jet, framed at ~3.8° equatorial inclination (Gargantua profile).'
+          id: 'Pusat Bima Sakti (4,30 × 10⁶ M☉). Rezim RIAF/ADAF tenang (~10⁻⁸ L_Edd) tanpa jet dominan, disajikan pada inklinasi hampir ekuator ~3,8° agar pelensaan piringan terlihat jelas.',
+          en: 'Milky Way center (4.30 × 10⁶ M☉). Quiescent RIAF/ADAF flow (~10⁻⁸ L_Edd) without a dominant jet, framed at a ~3.8° near-equatorial angle to highlight disk lensing.'
         }
       },
       cena: {
@@ -1741,6 +1816,7 @@
       camTilt: 0
     };
 
+    // ===== BAGIAN: WEBGL2 CONTEXT & ADAPTIVE AA =====
     // =========================================================================
     // 4. WEBGL2 CONTEXT & ADAPTIVE ANTI-ALIASING DETECTION
     // =========================================================================
@@ -1914,26 +1990,27 @@
         aaText.textContent = 'MSAA OFF';
         ssaaTag.textContent = 'SSAA 2x';
         ssaaTag.classList.remove('bg-white/[0.08]', 'text-slate-300');
-        ssaaTag.classList.add('bg-[#2997ff]', 'text-white');
+        ssaaTag.classList.add('accent-on', 'text-white');
         btnSsaa.setAttribute('aria-pressed', 'true');
         btnSsaa.classList.remove('border-white/10');
-        btnSsaa.classList.add('border-[#2997ff]/50', 'text-white');
-        ssaaDot.classList.remove('bg-emerald-400');
-        ssaaDot.classList.add('bg-[#2997ff]');
+        btnSsaa.classList.add('border-white/40', 'text-white');
+        ssaaDot.classList.remove('bg-slate-400');
+        ssaaDot.classList.add('bg-white');
       } else {
         const modeLabel = shouldUseSmaaPass() ? 'SMAA' : `MSAA ${getDefaultMSAASamples()}x`;
         aaText.textContent = modeLabel;
         ssaaTag.textContent = 'SSAA 2x';
         ssaaTag.classList.add('bg-white/[0.08]', 'text-slate-300');
-        ssaaTag.classList.remove('bg-[#2997ff]', 'text-white');
+        ssaaTag.classList.remove('accent-on', 'text-white');
         btnSsaa.setAttribute('aria-pressed', 'false');
         btnSsaa.classList.add('border-white/10');
-        btnSsaa.classList.remove('border-[#2997ff]/50', 'text-white');
-        ssaaDot.classList.add('bg-emerald-400');
-        ssaaDot.classList.remove('bg-[#2997ff]');
+        btnSsaa.classList.remove('border-white/40', 'text-white');
+        ssaaDot.classList.add('bg-slate-400');
+        ssaaDot.classList.remove('bg-white');
       }
     }
 
+    // ===== BAGIAN: GLSL RELATIVISTIC RAYMARCHING SHADER =====
     // =========================================================================
     // 5. CUSTOM GLSL ES 3.00 RELATIVISTIC RAYMARCHING SHADER
     //    + ADAPTIVE SILHOUETTE 5-SAMPLE RGSS + KARIS TONE-SPACE AVERAGING
@@ -2469,6 +2546,7 @@
     };
     scene.add(bhMesh);
 
+    // ===== BAGIAN: KERR ANATOMY, ORBITS & FLAMM GRID =====
     // =========================================================================
     // 6. THREE.LINE / THREE.LINESEGMENTS (KERR ANATOMY, ORBITS & FLAMM'S GRID)
     // =========================================================================
@@ -2604,6 +2682,7 @@
       scaleCircle(iscoLine, phys.rIsco);
     }
 
+    // ===== BAGIAN: INSTANCED CLUMPS & JET KNOTS =====
     // =========================================================================
     // 7. THREE.INSTANCEDMESH (ORBITING CLUMPS & COLLIMATED JET KNOTS)
     // =========================================================================
@@ -2731,6 +2810,7 @@
       }
     }
 
+    // ===== BAGIAN: RENDER LOOP & UI SYNC =====
     // =========================================================================
     // 8. TRUE ZERO-WASTE ON-DEMAND RENDER LOOP & UI SYNCHRONIZATION
     // =========================================================================
@@ -2822,7 +2902,7 @@
       });
       camBtns.forEach((btn) => {
         const active = btn === closestBtn;
-        btn.classList.toggle('bg-[#2997ff]', active);
+        btn.classList.toggle('accent-on', active);
         btn.classList.toggle('text-white', active);
         btn.classList.toggle('ios-pill-active', active);
         btn.classList.toggle('text-slate-300', !active);
@@ -2925,13 +3005,13 @@
         if (isTrulyIdle && fpsEl) {
           fpsEl.textContent = '0 FPS · IDLE';
           fpsEl.classList.remove('text-slate-400');
-          fpsEl.classList.add('text-amber-300');
+          fpsEl.classList.add('text-slate-200');
         }
       } else {
         statusDot.classList.remove('opacity-55');
         if (fpsEl) {
           fpsEl.classList.add('text-slate-400');
-          fpsEl.classList.remove('text-amber-300');
+          fpsEl.classList.remove('text-slate-200');
         }
       }
     }
@@ -3240,12 +3320,12 @@
       // Sync Doppler Mode Segmented Buttons
       const btnDopCin = document.getElementById('btn-doppler-cinematic');
       const btnDopFull = document.getElementById('btn-doppler-full');
-      btnDopCin.classList.toggle('bg-[#2997ff]', !state.dopplerFull);
+      btnDopCin.classList.toggle('accent-on', !state.dopplerFull);
       btnDopCin.classList.toggle('text-white', !state.dopplerFull);
       btnDopCin.classList.toggle('ios-pill-active', !state.dopplerFull);
       btnDopCin.classList.toggle('text-slate-400', state.dopplerFull);
 
-      btnDopFull.classList.toggle('bg-[#2997ff]', state.dopplerFull);
+      btnDopFull.classList.toggle('accent-on', state.dopplerFull);
       btnDopFull.classList.toggle('text-white', state.dopplerFull);
       btnDopFull.classList.toggle('ios-pill-active', state.dopplerFull);
       btnDopFull.classList.toggle('text-slate-400', !state.dopplerFull);
@@ -3259,10 +3339,10 @@
       if (btnCamTilt) {
         const isTilted = state.camTilt !== 0;
         btnCamTilt.setAttribute('aria-pressed', String(isTilted));
-        btnCamTilt.classList.toggle('bg-[#2997ff]', isTilted);
+        btnCamTilt.classList.toggle('accent-on', isTilted);
         btnCamTilt.classList.toggle('text-white', isTilted);
         btnCamTilt.classList.toggle('ios-pill-active', isTilted);
-        btnCamTilt.classList.toggle('border-[#2997ff]/50', isTilted);
+        btnCamTilt.classList.toggle('border-white/40', isTilted);
         btnCamTilt.classList.toggle('text-slate-300', !isTilted);
         btnCamTilt.classList.toggle('bg-white/[0.04]', !isTilted);
         btnCamTilt.classList.toggle('border-transparent', !isTilted);
@@ -3278,7 +3358,7 @@
       // Highlight Active Preset Button
       document.querySelectorAll('.preset-btn').forEach((btn) => {
         const active = btn.dataset.preset === state.presetId;
-        btn.classList.toggle('bg-[#2997ff]', active);
+        btn.classList.toggle('accent-on', active);
         btn.classList.toggle('text-white', active);
         btn.classList.toggle('ios-pill-active', active);
         btn.classList.toggle('text-slate-300', !active);
@@ -3310,6 +3390,7 @@
       schedulePersistState();
     }
 
+    // ===== BAGIAN: EVENT LISTENERS & CONTROLS =====
     // =========================================================================
     // 9. EVENT LISTENERS (TABS, CONTROLS, SHORTCUTS & IDLE MANAGEMENT)
     // =========================================================================
@@ -3323,12 +3404,12 @@
       tabPanelPhysics.classList.toggle('hidden', !isPhys);
       tabPanelDisplay.classList.toggle('hidden', isPhys);
 
-      tabBtnPhysics.classList.toggle('bg-[#2997ff]', isPhys);
+      tabBtnPhysics.classList.toggle('accent-on', isPhys);
       tabBtnPhysics.classList.toggle('text-white', isPhys);
       tabBtnPhysics.classList.toggle('ios-pill-active', isPhys);
       tabBtnPhysics.classList.toggle('text-slate-400', !isPhys);
 
-      tabBtnDisplay.classList.toggle('bg-[#2997ff]', !isPhys);
+      tabBtnDisplay.classList.toggle('accent-on', !isPhys);
       tabBtnDisplay.classList.toggle('text-white', !isPhys);
       tabBtnDisplay.classList.toggle('ios-pill-active', !isPhys);
       tabBtnDisplay.classList.toggle('text-slate-400', isPhys);
@@ -3401,7 +3482,7 @@
       camDockOpen = true;
       cameraDock.classList.add('cam-open');
       btnCamFab.setAttribute('aria-expanded', 'true');
-      btnCamFab.classList.add('border-[#2997ff]/50');
+      btnCamFab.classList.add('border-white/40');
       btnCamFab.classList.remove('border-white/15');
       iconCamFabOpen.classList.add('hidden');
       iconCamFabClose.classList.remove('hidden');
@@ -3411,7 +3492,7 @@
       camDockOpen = false;
       cameraDock.classList.remove('cam-open');
       btnCamFab.setAttribute('aria-expanded', 'false');
-      btnCamFab.classList.remove('border-[#2997ff]/50');
+      btnCamFab.classList.remove('border-white/40');
       btnCamFab.classList.add('border-white/15');
       iconCamFabOpen.classList.remove('hidden');
       iconCamFabClose.classList.add('hidden');
@@ -3426,17 +3507,17 @@
     function openCamAnglesPopover() {
       closeRecPopover();
       camAnglesOpen = true;
-      camAnglesPopover.classList.remove('hidden');
+      camAnglesPopover.classList.add('is-open');
       btnCamAngles.setAttribute('aria-expanded', 'true');
-      btnCamAngles.classList.add('border-[#2997ff]/50', 'text-white');
+      btnCamAngles.classList.add('accent-on', 'ios-pill-active', 'border-white/40', 'text-white');
       btnCamAngles.classList.remove('border-transparent');
     }
 
     function closeCamAnglesPopover() {
       camAnglesOpen = false;
-      camAnglesPopover.classList.add('hidden');
+      camAnglesPopover.classList.remove('is-open');
       btnCamAngles.setAttribute('aria-expanded', 'false');
-      btnCamAngles.classList.remove('border-[#2997ff]/50', 'text-white');
+      btnCamAngles.classList.remove('accent-on', 'ios-pill-active', 'border-white/40', 'text-white');
       btnCamAngles.classList.add('border-transparent');
     }
 
@@ -3653,7 +3734,7 @@
       inspectorPanel.classList.toggle('sheet-collapsed', collapsed);
       sheetChevron.classList.toggle('rotate-180', collapsed);
       btnToggleControls.setAttribute('aria-expanded', String(!collapsed));
-      btnToggleControls.classList.toggle('border-[#2997ff]/50', !collapsed);
+      btnToggleControls.classList.toggle('border-white/40', !collapsed);
       btnToggleControls.classList.toggle('border-white/15', collapsed);
       if (!collapsed && camDockOpen) closeCamDock();
     }
@@ -3671,6 +3752,12 @@
     function updateFullscreenUI() {
       const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
       btnFullscreen.setAttribute('aria-pressed', String(isFs));
+      btnFullscreen.classList.toggle('accent-on', isFs);
+      btnFullscreen.classList.toggle('ios-pill-active', isFs);
+      btnFullscreen.classList.toggle('border-white/40', isFs);
+      btnFullscreen.classList.toggle('border-white/10', !isFs);
+      btnFullscreen.classList.toggle('text-white', isFs);
+      btnFullscreen.classList.toggle('text-slate-300', !isFs);
       document.getElementById('icon-fs-enter').classList.toggle('hidden', isFs);
       document.getElementById('icon-fs-exit').classList.toggle('hidden', !isFs);
     }
@@ -3707,17 +3794,30 @@
     }
     document.getElementById('btn-zen').addEventListener('click', toggleZenMode);
 
-    // Scientific References Modal
+    // Scientific References Modal (Spring Scale + Fade + Active Toggle)
     const refsModal = document.getElementById('refs-modal');
-    function closeRefsModal() {
-      refsModal.classList.add('hidden');
-      refsModal.classList.remove('flex');
-    }
-    document.getElementById('btn-refs').addEventListener('click', () => {
+    const btnRefs = document.getElementById('btn-refs');
+    let refsModalOpen = false;
+
+    function openRefsModal() {
       closeRecPopover();
       closeCamDock();
-      refsModal.classList.remove('hidden');
-      refsModal.classList.add('flex');
+      refsModalOpen = true;
+      refsModal.classList.add('is-open');
+      btnRefs.setAttribute('aria-expanded', 'true');
+      btnRefs.classList.add('accent-on', 'ios-pill-active', 'border-white/40', 'text-white');
+    }
+
+    function closeRefsModal() {
+      refsModalOpen = false;
+      refsModal.classList.remove('is-open');
+      btnRefs.setAttribute('aria-expanded', 'false');
+      btnRefs.classList.remove('accent-on', 'ios-pill-active', 'border-white/40', 'text-white');
+    }
+
+    btnRefs.addEventListener('click', () => {
+      if (refsModalOpen) closeRefsModal();
+      else openRefsModal();
     });
     document.getElementById('btn-close-refs').addEventListener('click', closeRefsModal);
     refsModal.addEventListener('click', (e) => {
@@ -3734,7 +3834,7 @@
       if (tag === 'TEXTAREA' || (tag === 'INPUT' && document.activeElement.type === 'text')) return;
 
       if (e.code === 'Escape') {
-        if (!refsModal.classList.contains('hidden')) {
+        if (refsModalOpen) {
           closeRefsModal();
         } else if (recPopoverOpen) {
           closeRecPopover();
@@ -3837,6 +3937,7 @@
       }
     });
 
+    // ===== BAGIAN: CANVAS VIDEO RECORDER =====
     // =========================================================================
     // CANVAS VIDEO RECORDER (Full / 16:9 FHD / 9:16 Reels FHD, 30 / 60 FPS)
     // =========================================================================
@@ -4019,7 +4120,7 @@
 
       document.querySelectorAll('.rec-ratio-btn').forEach((btn) => {
         const active = btn.dataset.recRatio === recState.ratio;
-        btn.classList.toggle('bg-[#2997ff]', active);
+        btn.classList.toggle('accent-on', active);
         btn.classList.toggle('text-white', active);
         btn.classList.toggle('ios-pill-active', active);
         btn.classList.toggle('text-slate-400', !active);
@@ -4029,7 +4130,7 @@
 
       document.querySelectorAll('.rec-fps-btn').forEach((btn) => {
         const active = parseInt(btn.dataset.recFps, 10) === recState.fps;
-        btn.classList.toggle('bg-[#2997ff]', active);
+        btn.classList.toggle('accent-on', active);
         btn.classList.toggle('text-white', active);
         btn.classList.toggle('ios-pill-active', active);
         btn.classList.toggle('text-slate-400', !active);
@@ -4048,7 +4149,13 @@
       btnRecAction.classList.toggle('bg-slate-700', recState.active);
       btnRecAction.classList.toggle('hover:bg-slate-600', recState.active);
 
+      const recHighlight = recPopoverOpen && !recState.active;
       btnRec.classList.toggle('border-rose-500/60', recState.active);
+      btnRec.classList.toggle('accent-on', recHighlight);
+      btnRec.classList.toggle('ios-pill-active', recHighlight);
+      btnRec.classList.toggle('border-white/40', recHighlight);
+      btnRec.classList.toggle('text-white', recHighlight);
+      btnRec.classList.toggle('border-white/10', !recState.active && !recHighlight);
       recBtnDot.classList.toggle('animate-pulse', recState.active);
 
       const showFloat = recState.active || recState.stopping;
@@ -4064,7 +4171,7 @@
     function openRecPopover() {
       if (typeof closeCamDock === 'function') closeCamDock();
       recPopoverOpen = true;
-      recPopover.classList.remove('hidden');
+      recPopover.classList.add('is-open');
       btnRec.setAttribute('aria-expanded', 'true');
       recStatusMsg.classList.add('hidden');
       updateRecUI();
@@ -4072,9 +4179,9 @@
 
     function closeRecPopover() {
       recPopoverOpen = false;
-      recPopover.classList.add('hidden');
+      recPopover.classList.remove('is-open');
       btnRec.setAttribute('aria-expanded', 'false');
-      updateRecCropGuide();
+      updateRecUI();
     }
 
     function blitRecorderFrame(now) {
@@ -4450,6 +4557,7 @@
       wakeRenderLoop(1);
     });
 
+    // ===== BAGIAN: INITIALIZATION =====
     // =========================================================================
     // 10. INITIALIZATION (Start after window load)
     // =========================================================================
